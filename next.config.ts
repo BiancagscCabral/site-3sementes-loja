@@ -24,6 +24,40 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/": ["./public/img/hero/**"],
   },
+
+  // Cabeçalhos de proteção. A Vercel já manda o HSTS; estes faltavam.
+  async headers() {
+    return [
+      {
+        source: "/:caminho*",
+        headers: [
+          // O mais importante para esta loja. O endereço da página do pedido
+          // carrega o código, e é o código que autoriza cancelar. Sem isto,
+          // clicar em qualquer link de lá para fora mandaria o endereço
+          // inteiro, com o código dentro, para o outro site.
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+
+          // Impede que a loja seja embutida dentro de outro site. Sem isto,
+          // alguém pode pôr o checkout real numa moldura invisível sobre uma
+          // página falsa e colher o clique da cliente.
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+
+          // Faz o navegador respeitar o tipo que o servidor declarou, em vez
+          // de adivinhar pelo conteúdo e acabar executando como script algo
+          // que era para ser imagem.
+          { key: "X-Content-Type-Options", value: "nosniff" },
+
+          // Nada aqui precisa de câmera, microfone ou localização. Fechar o
+          // que não se usa é de graça.
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=()",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

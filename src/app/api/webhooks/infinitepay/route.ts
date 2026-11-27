@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sincronizarPagamento } from "@/lib/sincronizar-pagamento";
+import { passouDoLimite, quemEstaChamando } from "@/lib/limite";
 
 // Aviso de pagamento da InfinitePay.
 //
@@ -11,6 +12,15 @@ import { sincronizarPagamento } from "@/lib/sincronizar-pagamento";
 // retentativa nem entrega, então as telas também consultam. Se este aviso
 // nunca chegar, o pagamento é descoberto do mesmo jeito.
 export async function POST(request: Request) {
+  // Endereço público, e cada chamada faz o site consultar a InfinitePay de
+  // volta. Sem trava, qualquer um poderia usar este endereço para a loja
+  // martelar a InfinitePay no lugar dele. O limite é folgado de propósito:
+  // avisos de verdade chegam poucos, e não queremos recusar um pagamento
+  // real por excesso de zelo.
+  if (passouDoLimite(`webhook:${quemEstaChamando(request)}`, 60, 60)) {
+    return NextResponse.json({ erro: "Muitas chamadas." }, { status: 429 });
+  }
+
   let corpo: Record<string, unknown>;
   try {
     corpo = await request.json();

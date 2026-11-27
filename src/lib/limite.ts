@@ -43,3 +43,12 @@ function limparVelhos(agora: number) {
     if (agora > registro.reiniciaEm) memoria.delete(chave);
   }
 }
+
+// Mesma trava, para Server Actions, que não recebem o Request na mão.
+export async function quemEstaChamandoNaAction() {
+  const { headers } = await import("next/headers");
+  const cabecalhos = await headers();
+  const encaminhado = cabecalhos.get("x-forwarded-for");
+  if (encaminhado) return encaminhado.split(",")[0].trim();
+  return cabecalhos.get("x-real-ip") ?? "desconhecido";
+}

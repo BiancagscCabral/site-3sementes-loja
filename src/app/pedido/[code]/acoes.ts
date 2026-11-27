@@ -9,6 +9,7 @@ import {
 import { registrarEventoSemQuebrar } from "@/lib/eventos-do-pedido";
 import { enderecosDaLoja, enviarEmailSemEsperar } from "@/lib/email";
 import { emailPedidoDeCancelamento } from "@/lib/emails-do-pedido";
+import { passouDoLimite, quemEstaChamandoNaAction } from "@/lib/limite";
 
 // Cancelamento pela cliente, na página do pedido.
 //
@@ -22,9 +23,26 @@ import { emailPedidoDeCancelamento } from "@/lib/emails-do-pedido";
 
 type Resultado = { ok: true; mensagem: string } | { ok: false; erro: string };
 
+// Trava contra enxurrada. Duas razões concretas:
+//
+// Pedir cancelamento DISPARA E-MAIL para a loja. Sem limite, quem tiver um
+// código válido manda quantos quiser e enche a caixa de entrada dela.
+//
+// E cancelar é destrutivo. O código tem mais de um bilhão de combinações, o
+// que já torna a tentativa às cegas inviável, mas limitar transforma
+// "inviável na prática" em "impossível de tentar em escala".
+async function demaisTentativas(acao: string) {
+  const quem = await quemEstaChamandoNaAction();
+  return passouDoLimite(`${acao}:${quem}`, 5, 600);
+}
+
 export async function cancelarPedidoPelaCliente(
   code: string,
 ): Promise<Resultado> {
+  if (await demaisTentativas("cancelar")) {
+    return { ok: false, erro: "Muitas tentativas seguidas. Espere um pouco." };
+  }
+
   const pedido = await prisma.order.findUnique({
     where: { code: code.toUpperCase() },
   });
@@ -60,6 +78,10 @@ export async function pedirCancelamento(
   code: string,
   motivo: string,
 ): Promise<Resultado> {
+  if (await demaisTentativas("pedir-cancelamento")) {
+    return { ok: false, erro: "Muitas tentativas seguidas. Espere um pouco." };
+  }
+
   const pedido = await prisma.order.findUnique({
     where: { code: code.toUpperCase() },
     include: { items: true },
