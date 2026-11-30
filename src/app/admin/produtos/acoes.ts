@@ -1,6 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import {
+  paraCentavos,
+  paraLista,
+  paraSlug,
+} from "@/lib/texto-do-formulario";
 import { prisma } from "@/lib/prisma";
 import {
   criarClienteServidor,
@@ -82,9 +88,10 @@ export async function subirFotoDoProduto(
   if (!produto) return { ok: false, erro: "Produto não encontrado." };
 
   // Opção em branco significa foto da galeria geral, o que é válido.
-  const opcao = opcaoEscolhida && produto.colors.includes(opcaoEscolhida)
-    ? opcaoEscolhida
-    : null;
+  const opcao =
+    opcaoEscolhida && produto.colors.includes(opcaoEscolhida)
+      ? opcaoEscolhida
+      : null;
   if (opcaoEscolhida && !opcao) {
     return { ok: false, erro: "Essa opção não existe neste produto." };
   }
@@ -143,7 +150,9 @@ const LIMITES = {
 };
 
 function numeroOuNulo(valor: FormDataEntryValue | null) {
-  const texto = String(valor ?? "").trim().replace(",", ".");
+  const texto = String(valor ?? "")
+    .trim()
+    .replace(",", ".");
   if (!texto) return null;
   const numero = Number(texto);
   return Number.isFinite(numero) ? numero : NaN;
@@ -250,4 +259,94 @@ export async function excluirFotoDoProduto(id: string): Promise<Resultado> {
   revalidatePath("/");
 
   return { ok: true };
+}
+
+// Cadastro de produto novo.
+//
+// O endereço do produto na loja vem do nome, e não de um campo separado: o
+// nome é o que ela já sabe, e um campo de endereço a mais é um campo a mais
+// para errar. Quando o endereço já existir, um número é somado no fim, porque
+// "Bracelete Lia" pode existir em duas versões e nenhuma das duas deveria
+// falhar ao salvar.
+//
+// O produto nasce sem foto, e tudo bem: a tela seguinte é justamente a dele,
+// onde se manda a foto e se cadastra a embalagem.
+
+async function slugLivre(base: string) {
+  if (!base) throw new Error("Nome inválido.");
+  for (let tentativa = 0; tentativa < 50; tentativa++) {
+    const slug = tentativa === 0 ? base : `${base}-${tentativa + 1}`;
+    const existe = await prisma.product.findUnique({
+      where: { slug },
+      select: { id: true },
+    });
+    if (!existe) return slug;
+  }
+  throw new Error("Já existem produtos demais com esse nome.");
+}
+
+export async function criarProduto(
+  _anterior: Resultado | null,
+  dados: FormData,
+): Promise<Resultado> {
+  await exigirAdmin();
+
+  const nome = String(dados.get("nome") ?? "").trim();
+  const categoriaId = String(dados.get("categoria") ?? "");
+  const precoCents = paraCentavos(String(dados.get("preco") ?? ""));
+  const descricao = String(dados.get("descricao") ?? "").trim();
+
+  if (!nome) return { ok: false, erro: "Dê um nome ao produto." };
+  if (!categoriaId) return { ok: false, erro: "Escolha a categoria." };
+  if (precoCents === null) {
+    return { ok: false, erro: "Informe um preço maior que zero." };
+  }
+
+  const categoria = await prisma.category.findUnique({
+    where: { id: categoriaId },
+    select: { id: true },
+  });
+  if (!categoria) return { ok: false, erro: "Essa categoria não existe." };
+
+  const tamanhos = paraLista(String(dados.get("tamanhos") ?? ""));
+  const opcoes = paraLista(String(dados.get("opcoes") ?? ""));
+  const rotuloDaOpcao = String(dados.get("rotuloDaOpcao") ?? "").trim();
+
+  const estoqueCru = String(dados.get("estoque") ?? "").trim();
+  const estoque = estoqueCru ? Number(estoqueCru) : 0;
+  if (!Number.isFinite(estoque) || estoque < 0) {
+    return { ok: false, erro: "O estoque precisa ser um número." };
+  }
+
+  let slug: string;
+  try {
+    slug = await slugLivre(paraSlug(nome));
+  } catch (erro) {
+    return { ok: false, erro: (erro as Error).message };
+  }
+
+  await prisma.product.create({
+    data: {
+      name: nome,
+      slug,
+      description: descricao,
+      priceCents: precoCents,
+      categoryId: categoria.id,
+      sizes: tamanhos,
+      colors: opcoes,
+      optionLabel: opcoes.length > 0 && rotuloDaOpcao ? rotuloDaOpcao : null,
+      allowsGiftCard: dados.get("cartaoPresente") === "on",
+      stock: Math.round(estoque),
+      active: dados.get("ativo") !== "off",
+    },
+  });
+
+  revalidatePath("/admin/produtos");
+  revalidatePath("/");
+  revalidatePath(`/categorias`);
+
+  // Leva direto para a tela do produto, que é onde se manda a foto e se
+  // cadastra a embalagem: sem isso ela voltaria para a lista e teria que
+  // procurar o que acabou de criar.
+  redirect(`/admin/produtos/${slug}`);
 }

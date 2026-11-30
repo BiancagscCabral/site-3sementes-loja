@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatPriceCents } from "@/lib/format";
@@ -51,14 +52,13 @@ export default async function ProdutosDoAdmin({
         titulo="Produtos"
         subtitulo="Adicione, edite e organize os produtos da sua loja."
       >
-        <span
-          aria-disabled
-          className="inline-flex h-11 cursor-not-allowed items-center gap-2 rounded-full bg-primary/55 px-6 text-[15px] font-semibold text-primary-foreground"
+        <Link
+          href="/admin/produtos/novo"
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary-dark"
         >
           <IconeMais className="h-[18px] w-[18px]" />
           Adicionar produto
-          <EmBreve />
-        </span>
+        </Link>
       </CabecalhoDoPainel>
 
       <div
