@@ -38,7 +38,7 @@ export default async function BuscaPage(props: PageProps<"/busca">) {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-10 sm:px-6 sm:py-14">
-      <h1 className="font-display text-[26px] font-bold text-foreground sm:text-[30px]">
+      <h1 className="font-display text-[30px] font-semibold leading-tight text-primary sm:text-[38px]">
         {term ? `Resultados para "${term}"` : "Buscar produtos"}
       </h1>
 
@@ -50,8 +50,8 @@ export default async function BuscaPage(props: PageProps<"/busca">) {
         <p className="mt-4 text-sm text-muted">
           Não encontramos nenhuma peça com esse nome. Tente outra palavra ou{" "}
           <Link
-            href="/#catalogo"
-            className="text-accent underline underline-offset-4"
+            href="/#categorias"
+            className="text-primary underline underline-offset-4"
           >
             veja todas as categorias
           </Link>

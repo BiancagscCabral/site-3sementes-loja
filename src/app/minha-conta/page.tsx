@@ -6,17 +6,16 @@ import { usuarioAtual } from "@/lib/supabase/servidor";
 import { filtroDePedidosDaCliente } from "@/lib/regras-pedido";
 import RepetirPedido from "@/components/RepetirPedido";
 import Sair from "@/components/Sair";
+import { situacao } from "@/components/admin/statusDoPedido";
 
 export const dynamic = "force-dynamic";
 
-const STATUS: Record<string, string> = {
-  AWAITING_CONTACT: "Aguardando contato",
-  AWAITING_PAYMENT: "Aguardando pagamento",
-  PAID: "Pago",
-  SHIPPED: "Enviado",
-  DELIVERED: "Entregue",
-  CANCELLED: "Cancelado",
-};
+// Nome da situação para a cliente. Os nomes e as cores são os mesmos do painel
+// (assim, uma situação nova nunca aparece com o nome técnico), com a exceção de
+// "Entregue", que para quem comprou soa melhor que "Concluído".
+function nomeDaSituacao(status: string) {
+  return status === "DELIVERED" ? "Entregue" : situacao(status).nome;
+}
 
 function quando(data: Date) {
   return new Intl.DateTimeFormat("pt-BR", {
@@ -66,11 +65,15 @@ export default async function MinhaContaPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-10 sm:px-6 sm:py-14">
-      <div className="flex flex-wrap items-baseline gap-4 border-b-2 border-foreground pb-2.5">
-        <h1 className="text-[15px] font-bold uppercase tracking-[0.18em]">
-          {primeiroNome ? `Oi, ${primeiroNome}` : "Minha conta"}
-        </h1>
-        <span className="text-[13px] text-muted">{usuario.email}</span>
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+        <div className="min-w-0">
+          <h1 className="font-display text-[34px] font-semibold leading-none text-primary sm:text-[40px]">
+            {primeiroNome ? `Oi, ${primeiroNome}` : "Minha conta"}
+          </h1>
+          <span className="mt-2 block break-all text-[14px] text-muted">
+            {usuario.email}
+          </span>
+        </div>
         <div className="ml-auto">
           <Sair destino="/entrar" />
         </div>
@@ -78,43 +81,48 @@ export default async function MinhaContaPage() {
 
       {pedidos.length === 0 ? (
         <div className="mt-8">
-          <p className="text-sm leading-7 text-muted">
+          <p className="max-w-[48ch] text-base leading-7 text-foreground">
             Ainda não há pedidos nesta conta. Os seus aparecem aqui assim que
             você comprar.
           </p>
-          <p className="mt-3 text-[13px] leading-6 text-muted">
+          <p className="mt-3 max-w-[56ch] text-[14px] leading-6 text-muted">
             Já comprou com a gente antes de criar a conta? Entre com o mesmo
             e-mail que você informou no pedido que ele aparece sozinho. Se tiver
             usado outro e-mail, ou nenhum, chame a gente no WhatsApp que a gente
             acha pelo seu telefone.
           </p>
           <Link
-            href="/#catalogo"
-            className="mt-6 inline-flex h-11 items-center bg-accent px-6 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+            href="/#categorias"
+            className="mt-6 inline-flex h-12 items-center rounded-full bg-primary px-8 text-[16px] font-semibold text-primary-foreground transition-colors hover:bg-primary-dark"
           >
-            Ver o catálogo
+            Ver as categorias
           </Link>
         </div>
       ) : (
         <ul className="mt-7 flex flex-col gap-4">
           {pedidos.map((pedido) => (
-            <li key={pedido.id} className="border border-border p-5">
+            <li
+              key={pedido.id}
+              className="rounded-3xl border border-border bg-surface p-5 sm:p-6"
+            >
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <span className="font-display text-lg font-bold">
+                <span className="font-display text-[20px] font-semibold text-primary">
                   {pedido.code}
                 </span>
-                <span className="border border-border px-2 py-0.5 text-[12px] text-muted">
-                  {STATUS[pedido.status] ?? pedido.status}
+                <span
+                  className={`rounded-full px-3 py-1 text-[12px] font-semibold ${situacao(pedido.status).chip}`}
+                >
+                  {nomeDaSituacao(pedido.status)}
                 </span>
                 <span className="text-[13px] text-muted">
                   {quando(pedido.createdAt)}
                 </span>
-                <span className="ml-auto text-lg font-bold">
+                <span className="ml-auto text-[18px] font-bold text-foreground">
                   {formatPriceCents(pedido.totalCents)}
                 </span>
               </div>
 
-              <ul className="mt-3 text-[13px] leading-6 text-muted">
+              <ul className="mt-3 text-[14px] leading-6 text-muted">
                 {pedido.items.map((item) => (
                   <li key={item.id}>
                     {item.quantity}x {item.productName}
@@ -124,7 +132,7 @@ export default async function MinhaContaPage() {
               </ul>
 
               {pedido.shippingService && (
-                <p className="mt-1.5 text-[13px] text-muted">
+                <p className="mt-1.5 text-[14px] text-muted">
                   Entrega: {pedido.shippingService}
                   {pedido.shippingCents != null
                     ? `, ${formatPriceCents(pedido.shippingCents)}`

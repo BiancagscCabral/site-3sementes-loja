@@ -58,7 +58,7 @@ export default async function PedidoPage(props: PageProps<"/pedido/[code]">) {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-12 sm:px-6 sm:py-16">
-      <span className="text-[13px] uppercase tracking-[0.18em] text-muted">
+      <span className="text-[14px] text-muted">
         Pedido {pedido.code}
       </span>
 

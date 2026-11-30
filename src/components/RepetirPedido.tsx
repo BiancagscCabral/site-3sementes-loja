@@ -43,7 +43,7 @@ export default function RepetirPedido({ itens }: { itens: ItemRepetido[] }) {
       type="button"
       onClick={repetir}
       disabled={feito}
-      className="border border-primary px-4 py-2 text-[13px] font-medium text-primary transition-colors hover:bg-secondary disabled:opacity-60"
+      className="cursor-pointer rounded-full border border-primary px-5 py-2 text-[14px] font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60"
     >
       {feito ? "Indo pra sacola..." : "Pedir de novo"}
     </button>

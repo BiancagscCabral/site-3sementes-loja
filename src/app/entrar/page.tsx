@@ -38,20 +38,20 @@ export default function EntrarClientePage() {
 
   if (enviado) {
     return (
-      <div className="mx-auto max-w-sm px-5 py-16 sm:px-6">
-        <h1 className="font-display text-[26px] font-bold text-foreground">
+      <div className="mx-auto max-w-md px-5 py-16 sm:px-6">
+        <h1 className="font-display text-[34px] font-semibold leading-tight text-primary">
           Olha seu e-mail
         </h1>
-        <p className="mt-3 text-sm leading-7 text-muted">
+        <p className="mt-3 text-base leading-7 text-foreground">
           Mandamos um link para <strong>{email}</strong>. Abra o e-mail e clique
           nele para entrar. Não precisa de senha.
         </p>
-        <p className="mt-3 text-[13px] leading-6 text-muted">
+        <p className="mt-4 text-[14px] leading-6 text-muted">
           Não chegou? Dê uma olhada no spam e, se não estiver lá,{" "}
           <button
             type="button"
             onClick={() => setEnviado(false)}
-            className="underline underline-offset-4"
+            className="cursor-pointer text-foreground underline underline-offset-4 hover:text-primary"
           >
             tente outro e-mail
           </button>
@@ -62,18 +62,20 @@ export default function EntrarClientePage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm px-5 py-16 sm:px-6">
-      <h1 className="font-display text-[26px] font-bold text-foreground">
+    <div className="mx-auto max-w-md px-5 py-16 sm:px-6">
+      <h1 className="font-display text-[34px] font-semibold leading-tight text-primary">
         Minha conta
       </h1>
-      <p className="mt-2 text-sm leading-7 text-muted">
+      <p className="mt-3 text-base leading-7 text-foreground">
         Digite seu e-mail e a gente manda um link de acesso. Lá você acompanha
         seus pedidos e repete uma compra em dois cliques.
       </p>
 
       <form onSubmit={enviarLink} className="mt-7 flex flex-col gap-4">
         <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-foreground">E-mail</span>
+          <span className="text-[14px] font-medium text-foreground">
+            E-mail
+          </span>
           <input
             type="email"
             value={email}
@@ -81,7 +83,7 @@ export default function EntrarClientePage() {
             autoComplete="email"
             required
             placeholder="voce@email.com"
-            className="h-11 border border-border bg-surface px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent"
+            className="h-12 rounded-2xl border border-border bg-surface px-4 text-[15px] text-foreground outline-none transition-colors placeholder:text-muted focus:border-primary"
           />
         </label>
 
@@ -90,14 +92,14 @@ export default function EntrarClientePage() {
         <button
           type="submit"
           disabled={carregando}
-          className="flex h-11 items-center justify-center bg-accent px-5 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="flex h-12 cursor-pointer items-center justify-center rounded-full bg-primary px-5 text-[16px] font-semibold text-primary-foreground transition-colors hover:bg-primary-dark disabled:opacity-60"
         >
           {carregando ? "Enviando..." : "Receber link de acesso"}
         </button>
 
-        <p className="text-[13px] leading-6 text-muted">
-          Não precisa criar conta antes: se for seu primeiro acesso, ela é criada
-          na hora.
+        <p className="text-[14px] leading-6 text-muted">
+          Não precisa criar conta antes: se for seu primeiro acesso, ela é
+          criada na hora.
         </p>
       </form>
     </div>
