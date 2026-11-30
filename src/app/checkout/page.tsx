@@ -79,12 +79,12 @@ function Field({
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "name">) {
   return (
     <label className={`flex flex-col gap-1.5 ${className}`}>
-      <span className="text-[13px] font-medium text-foreground">{label}</span>
+      <span className="text-[14px] font-medium text-foreground">{label}</span>
       <input
         {...rest}
         value={value}
         onChange={(event) => onChange(name, event.target.value)}
-        className={`h-11 border bg-surface px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-accent ${
+        className={`h-12 rounded-2xl border bg-surface px-4 text-[15px] text-foreground outline-none transition-colors placeholder:text-muted focus:border-primary ${
           error ? "border-danger" : "border-border"
         }`}
       />
@@ -375,15 +375,16 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-5xl px-6 py-16">
-        <h1 className="font-display text-3xl font-medium text-foreground">
+        <h1 className="font-display text-[34px] font-semibold leading-none text-primary sm:text-[40px]">
           Finalizar pedido
         </h1>
-        <p className="mt-4 text-sm text-muted">
-          Sua sacola está vazia. Escolha suas peças primeiro.
+        <p className="mt-4 max-w-[40ch] text-base leading-7 text-foreground">
+          Sua sacola está vazia. Escolha as peças primeiro e volte aqui para
+          fechar o pedido.
         </p>
         <Link
-          href="/#catalogo"
-          className="mt-6 inline-flex h-11 items-center bg-accent px-6 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+          href="/#categorias"
+          className="mt-6 inline-flex h-12 items-center rounded-full bg-primary px-8 text-[16px] font-semibold text-primary-foreground transition-colors hover:bg-primary-dark"
         >
           Ver categorias
         </Link>
@@ -393,14 +394,14 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-12 sm:py-16">
-      <h1 className="font-display text-3xl font-medium text-foreground">
+      <h1 className="font-display text-[34px] font-semibold leading-none text-primary sm:text-[40px]">
         Finalizar pedido
       </h1>
 
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_300px]">
         <div className="flex flex-col gap-8">
           <section>
-            <h2 className="font-display text-lg font-medium text-foreground">
+            <h2 className="font-display text-[22px] font-semibold text-primary">
               Seus dados
             </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -448,7 +449,7 @@ export default function CheckoutPage() {
           </section>
 
           <section>
-            <h2 className="font-display text-lg font-medium text-foreground">
+            <h2 className="font-display text-[22px] font-semibold text-primary">
               Endereço de entrega
             </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-6">
@@ -539,7 +540,7 @@ export default function CheckoutPage() {
             opcoesFrete.length > 0 ||
             temUberFlash) && (
             <section>
-              <h2 className="font-display text-lg font-medium text-foreground">
+              <h2 className="font-display text-[22px] font-semibold text-primary">
                 Entrega
               </h2>
 
@@ -561,10 +562,10 @@ export default function CheckoutPage() {
                     return (
                       <label
                         key={opcao.id}
-                        className={`flex cursor-pointer items-center gap-3 border p-3.5 transition-colors ${
+                        className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition-colors ${
                           escolhida
-                            ? "border-accent bg-muted-bg"
-                            : "border-border bg-surface hover:border-foreground"
+                            ? "border-primary bg-muted-bg"
+                            : "border-border bg-surface hover:border-primary"
                         }`}
                       >
                         <input
@@ -597,10 +598,10 @@ export default function CheckoutPage() {
                   opções chegarem juntas e a primeira já vir marcada. */}
               {temUberFlash && freteStatus !== "calculando" && (
                 <label
-                  className={`mt-2.5 flex cursor-pointer items-center gap-3 border p-3.5 transition-colors ${
+                  className={`mt-2.5 flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition-colors ${
                     uberFlashEscolhido
-                      ? "border-accent bg-muted-bg"
-                      : "border-border bg-surface hover:border-foreground"
+                      ? "border-primary bg-muted-bg"
+                      : "border-border bg-surface hover:border-primary"
                   }`}
                 >
                   <input
@@ -627,8 +628,8 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        <aside className="border border-border bg-surface p-5">
-          <h2 className="font-display text-lg font-medium text-foreground">
+        <aside className="rounded-3xl bg-muted-bg p-6">
+          <h2 className="font-display text-[22px] font-semibold text-primary">
             Seu pedido
           </h2>
 
@@ -675,7 +676,7 @@ export default function CheckoutPage() {
             type="button"
             onClick={pagarNoSite}
             disabled={pagando || enviando}
-            className="mt-5 flex h-11 w-full items-center justify-center bg-accent px-5 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="mt-5 flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-primary px-5 text-[16px] font-semibold text-primary-foreground transition-colors hover:bg-primary-dark disabled:opacity-60"
           >
             {pagando ? "Abrindo pagamento..." : "Pagar agora"}
           </button>
@@ -684,7 +685,7 @@ export default function CheckoutPage() {
             type="button"
             onClick={finish}
             disabled={pagando || enviando}
-            className="mt-2.5 flex h-11 w-full items-center justify-center border border-primary px-5 text-sm font-medium text-primary transition-colors hover:bg-secondary disabled:opacity-60"
+            className="mt-2.5 flex h-12 w-full cursor-pointer items-center justify-center rounded-full border border-primary px-5 text-[16px] font-semibold text-primary transition-colors hover:bg-secondary disabled:opacity-60"
           >
             {enviando ? "Enviando..." : "Fechar pelo WhatsApp"}
           </button>
