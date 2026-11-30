@@ -6,6 +6,7 @@ import FlipCard from "@/components/FlipCard";
 import BannerDoTopo from "@/components/BannerDoTopo";
 import BannerDaFlores from "@/components/BannerDaFlores";
 import FaixaDePagamento from "@/components/FaixaDePagamento";
+import TituloDeSecao from "@/components/TituloDeSecao";
 import { Flor, FormaDeFlor } from "@/components/Grafismos";
 import {
   IconeAcessorios,
@@ -140,33 +141,6 @@ function RulerIcon() {
       <rect x="2" y="8" width="20" height="8" rx="2" />
       <path d="M7 8v4M12 8v5M17 8v4" strokeLinecap="round" />
     </svg>
-  );
-}
-
-// Título de seção com uma linha curta de cada lado.
-function TituloDeSecao({
-  children,
-  className = "text-[26px] sm:text-[34px]",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className="flex items-center justify-center gap-4 sm:gap-6">
-      <span
-        aria-hidden
-        className="h-0.5 w-8 rounded-full bg-primary/70 sm:w-16"
-      />
-      <h2
-        className={`text-center font-display font-semibold leading-tight text-primary ${className}`}
-      >
-        {children}
-      </h2>
-      <span
-        aria-hidden
-        className="h-0.5 w-8 rounded-full bg-primary/70 sm:w-16"
-      />
-    </div>
   );
 }
 

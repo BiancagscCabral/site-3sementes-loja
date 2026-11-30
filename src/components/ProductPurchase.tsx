@@ -39,10 +39,10 @@ function OptionButton({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`min-w-[52px] cursor-pointer border px-[18px] py-[9px] text-sm transition-all duration-200 active:scale-95 ${
+      className={`min-w-[52px] cursor-pointer rounded-full border px-5 py-2 text-[15px] transition-colors active:scale-95 ${
         selected
-          ? "border-accent bg-accent font-semibold text-accent-foreground shadow-sm"
-          : "border-border bg-surface text-muted hover:border-foreground hover:bg-muted-bg hover:text-foreground"
+          ? "border-primary bg-primary font-semibold text-primary-foreground"
+          : "border-border bg-surface text-foreground hover:border-primary hover:bg-muted-bg"
       }`}
     >
       {label}
@@ -121,14 +121,14 @@ export default function ProductPurchase({
   return (
     <>
       <div className="mt-3.5">
-        <span className="text-[30px] font-semibold text-accent">
+        <span className="font-display text-[32px] font-semibold text-primary">
           {formatPriceCents(precoAtual)}
         </span>
       </div>
 
       {colors.length > 0 && (
         <div className="mt-6 flex flex-col gap-2.5">
-          <span className="text-[13px] font-semibold">{nomeDaOpcao}</span>
+          <span className="text-[14px] font-semibold">{nomeDaOpcao}</span>
           <div className="flex flex-wrap gap-2.5">
             {colors.map((option) => (
               <OptionButton
@@ -144,7 +144,11 @@ export default function ProductPurchase({
           </div>
           {erro === "opcao" && (
             <span className="text-[12px] text-danger">
-              Escolha {nomeDaOpcao.toLowerCase() === "cor" ? "a cor" : `o ${nomeDaOpcao.toLowerCase()}`} antes de adicionar.
+              Escolha{" "}
+              {nomeDaOpcao.toLowerCase() === "cor"
+                ? "a cor"
+                : `o ${nomeDaOpcao.toLowerCase()}`}{" "}
+              antes de adicionar.
             </span>
           )}
         </div>
@@ -153,7 +157,7 @@ export default function ProductPurchase({
       {sizes.length > 0 && (
         <div className="mt-6 flex flex-col gap-2.5">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[13px] font-semibold">Tamanho</span>
+            <span className="text-[14px] font-semibold">Tamanho</span>
             <span className="text-[12px] text-muted">
               {size ? SIZE_GUIDE[size] : "Meça a circunferência do braço"}
             </span>
@@ -180,7 +184,7 @@ export default function ProductPurchase({
       )}
 
       <div className="mt-6 flex items-center gap-3.5">
-        <div className="flex items-center overflow-hidden border border-border bg-surface">
+        <div className="flex items-center overflow-hidden rounded-full border border-border bg-surface">
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -214,7 +218,7 @@ export default function ProductPurchase({
         <button
           type="button"
           onClick={adicionar}
-          className="flex h-[54px] cursor-pointer items-center justify-center bg-accent text-[15px] font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+          className="flex h-[54px] cursor-pointer items-center justify-center rounded-full bg-primary text-[16px] font-semibold text-primary-foreground transition-colors hover:bg-primary-dark"
         >
           Adicionar à sacola
         </button>
@@ -222,7 +226,7 @@ export default function ProductPurchase({
           href={getWhatsAppUrl(message)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-[54px] items-center justify-center gap-2.5 border border-primary text-[15px] font-medium text-primary transition-colors hover:bg-secondary"
+          className="flex h-[54px] items-center justify-center gap-2.5 rounded-full border border-primary text-[16px] font-semibold text-primary transition-colors hover:bg-secondary"
         >
           <WhatsAppIcon />
           Falar no WhatsApp

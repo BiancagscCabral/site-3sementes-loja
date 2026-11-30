@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import ProductGallery from "@/components/ProductGallery";
 import { ProductOptionProvider } from "@/components/ProductOptionContext";
 import ProductPurchase from "@/components/ProductPurchase";
+import TituloDeSecao from "@/components/TituloDeSecao";
 import { getCategoryBrand } from "@/lib/catalog";
 
 function SeedlingIcon() {
@@ -77,7 +78,7 @@ function Assurance({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center border border-border text-foreground">
+      <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-muted-bg text-primary">
         {icon}
       </span>
       <span>
@@ -155,10 +156,7 @@ export default async function ProductPage(
             />
 
             <div className="flex flex-col">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
-                {product.category.name}
-              </span>
-              <h1 className="font-display mt-2.5 text-[30px] font-bold leading-[1.15] tracking-tight sm:text-[36px]">
+              <h1 className="font-display text-[32px] font-semibold leading-[1.1] text-primary sm:text-[40px]">
                 {product.name}
               </h1>
 
@@ -175,7 +173,7 @@ export default async function ProductPage(
                 stock={product.stock}
               />
 
-              <div className="mt-7 flex flex-col gap-3.5 border-t border-border pt-6">
+              <div className="mt-8 flex flex-col gap-4 border-t border-border pt-6">
                 {product.allowsGiftCard && (
                   <Assurance
                     icon={<CardIcon />}
@@ -199,9 +197,11 @@ export default async function ProductPage(
 
         {product.description && (
           <div className="mt-14 grid gap-5 sm:grid-cols-2">
-            <div className="border border-border p-5 sm:p-6">
-              <h2 className="font-display text-lg font-bold">Sobre a peça</h2>
-              <p className="mt-2.5 text-[13px] leading-[1.7] text-muted">
+            <div className="rounded-3xl border border-border bg-surface p-6 sm:p-7">
+              <h2 className="font-display text-[22px] font-semibold text-primary">
+                Sobre a peça
+              </h2>
+              <p className="mt-3 max-w-[60ch] text-[15px] leading-[1.75] text-foreground">
                 {product.description}
               </p>
             </div>
@@ -210,17 +210,9 @@ export default async function ProductPage(
 
         {related.length > 0 && (
           <div className="mt-14">
-            <div className="flex items-baseline gap-4 border-b-2 border-foreground pb-2.5">
-              <h2 className="text-[15px] font-bold uppercase tracking-[0.18em]">
-                Você também pode gostar
-              </h2>
-              <Link
-                href={`/categorias/${product.category.slug}`}
-                className="ml-auto shrink-0 text-[13px] font-bold underline underline-offset-4"
-              >
-                Ver todos
-              </Link>
-            </div>
+            <TituloDeSecao className="text-[24px] sm:text-[30px]">
+              Você também pode gostar
+            </TituloDeSecao>
             <div className="mt-7 grid grid-cols-2 gap-5 sm:grid-cols-4 sm:gap-[26px]">
               {related.map((item) => (
                 <ProductCard
@@ -235,6 +227,14 @@ export default async function ProductPage(
                   optionLabel={item.optionLabel}
                 />
               ))}
+            </div>
+            <div className="mt-8 flex justify-center">
+              <Link
+                href={`/categorias/${product.category.slug}`}
+                className="inline-flex h-11 items-center rounded-full border border-primary px-7 text-[15px] font-semibold text-primary transition-colors hover:bg-secondary"
+              >
+                Ver todos em {product.category.name}
+              </Link>
             </div>
           </div>
         )}

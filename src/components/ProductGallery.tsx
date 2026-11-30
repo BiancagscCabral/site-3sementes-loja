@@ -68,7 +68,7 @@ export default function ProductGallery({
 
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="relative flex h-[360px] items-center justify-center overflow-hidden border border-border bg-surface sm:h-[470px]">
+      <div className="relative flex h-[360px] items-center justify-center overflow-hidden rounded-[28px] bg-surface sm:h-[470px]">
         {current ? (
           <Image
             src={current.url}
@@ -81,7 +81,7 @@ export default function ProductGallery({
         ) : (
           <>
             <Placeholder size={160} logo={logo} markClass={markClass} />
-            <span className="absolute bottom-[18px] left-1/2 -translate-x-1/2 text-xs uppercase tracking-[0.14em] text-muted">
+            <span className="absolute bottom-[18px] left-1/2 -translate-x-1/2 text-xs text-muted">
               Foto do produto
             </span>
           </>
@@ -100,10 +100,10 @@ export default function ProductGallery({
               }}
               aria-label={image.optionName ?? `Ver foto ${index + 1}`}
               title={image.optionName ?? undefined}
-              className={`relative h-[84px] w-[84px] shrink-0 overflow-hidden bg-surface ${
+              className={`relative h-[84px] w-[84px] shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-surface ${
                 index === active
-                  ? "border-2 border-accent"
-                  : "border border-border"
+                  ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
+                  : "opacity-80 transition-opacity hover:opacity-100"
               }`}
             >
               <Image
