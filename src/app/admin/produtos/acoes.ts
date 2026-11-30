@@ -341,9 +341,11 @@ export async function criarProduto(
     },
   });
 
+  // Só a home precisa disso. A página da categoria, a do produto e a busca
+  // são montadas a cada visita, então já nascem com o produto novo. A home é
+  // a única guardada por cinco minutos.
   revalidatePath("/admin/produtos");
   revalidatePath("/");
-  revalidatePath(`/categorias`);
 
   // Leva direto para a tela do produto, que é onde se manda a foto e se
   // cadastra a embalagem: sem isso ela voltaria para a lista e teria que
