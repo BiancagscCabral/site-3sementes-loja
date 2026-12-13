@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { posix } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { createClient } from "@supabase/supabase-js";
@@ -27,7 +27,19 @@ import {
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
-const FOLDER = "public/img/products";
+// A pasta é uma ÁREA DE PREPARO, não faz parte do site.
+//
+// As fotos moram no Supabase Storage. Esta pasta existe só para quando houver
+// muitas de uma vez: o painel manda uma por vez, e para um lote inteiro é mais
+// rápido jogar tudo aqui e rodar o comando.
+//
+// Ela fica fora de public/ de propósito: tudo que está em public/ viaja no
+// deploy, e foto de preparo não deveria viajar. E está no .gitignore, para o
+// repositório não voltar a engordar.
+//
+// Se a pasta não existir, não há nada a fazer, e o comando diz isso em vez de
+// quebrar.
+const FOLDER = "fotos-para-subir";
 const EXTENSIONS = /\.(jpe?g|png|webp|avif)$/i;
 
 const TIPOS: Record<string, string> = {
@@ -40,6 +52,7 @@ const TIPOS: Record<string, string> = {
 
 // Caminhos relativos a FOLDER, incluindo o que estiver dentro de subpastas.
 function listarFotos(dir = ""): string[] {
+  if (!existsSync(FOLDER)) return [];
   return readdirSync(posix.join(FOLDER, dir), { withFileTypes: true }).flatMap(
     (entry) => {
       const caminho = dir ? `${dir}/${entry.name}` : entry.name;
@@ -162,6 +175,19 @@ type Foto = { file: string; position: number; optionName: string | null };
 
 async function main() {
   const files = listarFotos();
+
+  // Sem pasta ou sem arquivo não há o que fazer, e seguir em silêncio daria a
+  // impressão de que algo foi feito. As fotos que já estão no Storage não são
+  // tocadas: este comando só sabe somar, nunca apagar o que não veio daqui.
+  if (files.length === 0) {
+    console.log(`Nada para subir: a pasta "${FOLDER}" está vazia ou não existe.`);
+    console.log("");
+    console.log("As fotos da loja vivem no Supabase Storage. Para uma ou duas,");
+    console.log("use o painel: /admin > Produtos > abra a peça.");
+    console.log(`Para um lote, crie a pasta "${FOLDER}", jogue os arquivos`);
+    console.log("com o nome do produto e rode este comando de novo.");
+    return;
+  }
 
   const { storage } = clienteDoStorage();
   if (await garantirBucket(storage)) {

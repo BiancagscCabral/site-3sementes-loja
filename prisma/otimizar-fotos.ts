@@ -1,4 +1,10 @@
-import { readdirSync, statSync, renameSync, unlinkSync } from "node:fs";
+import {
+  existsSync,
+  readdirSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+} from "node:fs";
 import { join, posix } from "node:path";
 import sharp from "sharp";
 
@@ -6,12 +12,25 @@ import sharp from "sharp";
 // máximo 1600px de largura.
 // Rode com: npm run fotos:otimizar
 
-const FOLDER = "public/img/products";
+// A pasta é uma ÁREA DE PREPARO, não faz parte do site.
+//
+// As fotos moram no Supabase Storage. Esta pasta existe só para quando houver
+// muitas de uma vez: o painel manda uma por vez, e para um lote inteiro é mais
+// rápido jogar tudo aqui e rodar o comando.
+//
+// Ela fica fora de public/ de propósito: tudo que está em public/ viaja no
+// deploy, e foto de preparo não deveria viajar. E está no .gitignore, para o
+// repositório não voltar a engordar.
+//
+// Se a pasta não existir, não há nada a fazer, e o comando diz isso em vez de
+// quebrar.
+const FOLDER = "fotos-para-subir";
 const MAX_WIDTH = 1600;
 const LIMITE_KB = 400;
 
 // Caminhos relativos a FOLDER, incluindo o que estiver dentro de subpastas.
 function listarFotos(dir = ""): string[] {
+  if (!existsSync(FOLDER)) return [];
   return readdirSync(posix.join(FOLDER, dir), { withFileTypes: true }).flatMap(
     (entry) => {
       const caminho = dir ? `${dir}/${entry.name}` : entry.name;
