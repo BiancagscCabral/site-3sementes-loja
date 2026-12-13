@@ -4,8 +4,7 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import CampoDeBusca from "@/components/admin/CampoDeBusca";
-import EmBreve from "@/components/admin/EmBreve";
-import { IconeMais, IconePontos } from "@/components/Icones";
+import { IconePontos } from "@/components/Icones";
 
 export type ProdutoDaGrade = {
   slug: string;
@@ -84,21 +83,6 @@ export default function GradeDeProdutos({
       </div>
 
       <ul className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-        <li>
-          <div
-            aria-disabled
-            className="flex h-full min-h-[200px] cursor-not-allowed flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/40 px-3 py-6 text-center text-[14px] text-foreground"
-          >
-            <IconeMais className="h-9 w-9 rounded-full border border-foreground p-1.5" />
-            <span>
-              Adicionar
-              <br />
-              novo produto
-            </span>
-            <EmBreve />
-          </div>
-        </li>
-
         {visiveis.map((produto) => (
           <li key={produto.slug}>
             <Link
