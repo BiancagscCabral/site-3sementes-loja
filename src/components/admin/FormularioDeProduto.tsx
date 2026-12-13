@@ -3,6 +3,13 @@
 import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { criarProduto, editarProduto } from "@/app/admin/produtos/acoes";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 // O formulário do produto, usado para cadastrar e para editar.
 //
@@ -114,23 +121,33 @@ export default function FormularioDeProduto({
       </Campo>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Campo rotulo="Categoria">
-          <select
+        <div className="flex flex-col gap-1.5">
+          <span
+            id="rotulo-categoria"
+            className="text-[14px] font-medium text-foreground"
+          >
+            Categoria
+          </span>
+          <Select
             name="categoria"
             required
-            defaultValue={produto?.categoryId ?? ""}
-            className={CAIXA}
+            defaultValue={produto?.categoryId}
           >
-            <option value="" disabled>
-              Escolha uma
-            </option>
-            {categorias.map((categoria) => (
-              <option key={categoria.id} value={categoria.id}>
-                {categoria.name}
-              </option>
-            ))}
-          </select>
-        </Campo>
+            <SelectTrigger
+              aria-labelledby="rotulo-categoria"
+              className="w-full"
+            >
+              <SelectValue placeholder="Escolha uma" />
+            </SelectTrigger>
+            <SelectContent>
+              {categorias.map((categoria) => (
+                <SelectItem key={categoria.id} value={categoria.id}>
+                  {categoria.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
         <Campo
           rotulo="Preço"

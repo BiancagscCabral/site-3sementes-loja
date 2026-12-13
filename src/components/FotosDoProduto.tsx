@@ -6,6 +6,17 @@ import {
   excluirFotoDoProduto,
   subirFotoDoProduto,
 } from "@/app/admin/produtos/acoes";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+// A lista suspensa não aceita valor vazio, então "foto geral" tem este marcador,
+// que vira vazio no campo que é enviado.
+const GERAL = "__geral";
 
 type Foto = {
   id: string;
@@ -32,6 +43,8 @@ export default function FotosDoProduto({
     null,
   );
 
+  const [opcaoDaFoto, setOpcaoDaFoto] = useState(GERAL);
+
   // Depois que a foto sobe, limpa o campo para a próxima. É só mexer no DOM
   // do formulário, nada de estado.
   useEffect(() => {
@@ -43,6 +56,7 @@ export default function FotosDoProduto({
       <form
         ref={formulario}
         action={enviar}
+        onReset={() => setOpcaoDaFoto(GERAL)}
         className="mt-6 rounded-xl border border-border bg-surface p-4"
       >
         <input type="hidden" name="slug" value={slug} />
@@ -65,26 +79,34 @@ export default function FotosDoProduto({
 
         {opcoes.length > 0 && (
           <div className="mt-4">
-            <label className="block text-[13px] font-medium" htmlFor="opcao">
+            <span id="rotulo-opcao" className="block text-[13px] font-medium">
               {rotuloDaOpcao} desta foto
-            </label>
+            </span>
             <p className="mt-1 text-[12px] text-muted">
               Deixe em branco para a foto aparecer sempre, sem depender da
               escolha da cliente.
             </p>
-            <select
-              id="opcao"
+            <input
+              type="hidden"
               name="opcao"
-              defaultValue=""
-              className="mt-2 h-10 w-full cursor-pointer rounded-lg border border-border bg-surface px-3 text-[13px] outline-none transition-colors hover:border-foreground focus-visible:border-accent"
-            >
-              <option value="">Nenhuma, foto geral</option>
-              {opcoes.map((opcao) => (
-                <option key={opcao} value={opcao}>
-                  {opcao}
-                </option>
-              ))}
-            </select>
+              value={opcaoDaFoto === GERAL ? "" : opcaoDaFoto}
+            />
+            <Select value={opcaoDaFoto} onValueChange={setOpcaoDaFoto}>
+              <SelectTrigger
+                aria-labelledby="rotulo-opcao"
+                className="mt-2 w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={GERAL}>Nenhuma, foto geral</SelectItem>
+                {opcoes.map((opcao) => (
+                  <SelectItem key={opcao} value={opcao}>
+                    {opcao}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         )}
 

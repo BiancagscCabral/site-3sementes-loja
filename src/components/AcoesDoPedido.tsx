@@ -72,7 +72,7 @@ export default function AcoesDoPedido({
         <Select value={status} onValueChange={trocarStatus} disabled={salvando}>
           <SelectTrigger
             aria-labelledby={`situacao-${id}`}
-            className="w-[200px]"
+            className="h-10 w-[230px] rounded-full bg-surface text-[13px]"
           >
             <SelectValue />
           </SelectTrigger>
