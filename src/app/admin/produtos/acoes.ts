@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import {
   paraCentavos,
   paraLista,
@@ -42,7 +41,13 @@ const TIPOS: Record<string, string> = {
   avif: "image/avif",
 };
 
-type Resultado = { ok: true; aviso?: string } | { ok: false; erro: string };
+type Resultado =
+  // irPara: para onde a tela deve ir depois de salvar. Quem navega é a
+  // página, não a ação: redirecionar de dentro da ação depende de um erro
+  // especial atravessar o React inteiro, e quando não atravessa a tela fica
+  // parada sem dizer nada. Devolver o endereço é previsível.
+  | { ok: true; aviso?: string; irPara?: string }
+  | { ok: false; erro: string };
 
 async function exigirAdmin() {
   const usuario = await usuarioAtual();
@@ -285,7 +290,26 @@ async function slugLivre(base: string) {
   throw new Error("Já existem produtos demais com esse nome.");
 }
 
+// O corpo fica separado para o try/catch de fora pegar qualquer tropeço.
+//
+// Ação de servidor que estoura não mostra nada para quem clicou: a tela fica
+// parada e parece que o botão não funciona. Melhor devolver a mensagem.
 export async function criarProduto(
+  anterior: Resultado | null,
+  dados: FormData,
+): Promise<Resultado> {
+  try {
+    return await criarProdutoDeVerdade(anterior, dados);
+  } catch (erro) {
+    console.error("[admin] falhou ao criar produto:", erro);
+    return {
+      ok: false,
+      erro: "Não deu para salvar. Tente de novo; se repetir, me chame.",
+    };
+  }
+}
+
+async function criarProdutoDeVerdade(
   _anterior: Resultado | null,
   dados: FormData,
 ): Promise<Resultado> {
@@ -350,7 +374,11 @@ export async function criarProduto(
   // Leva direto para a tela do produto, que é onde se manda a foto e se
   // cadastra a embalagem: sem isso ela voltaria para a lista e teria que
   // procurar o que acabou de criar.
-  redirect(`/admin/produtos/${slug}`);
+  return {
+    ok: true,
+    aviso: `"${nome}" cadastrado. Abrindo a peça para você mandar a foto...`,
+    irPara: `/admin/produtos/${slug}`,
+  };
 }
 
 // Edição de produto já cadastrado.
@@ -363,6 +391,21 @@ export async function criarProduto(
 // Mudar o preço é seguro para o que já foi vendido: o pedido guarda cópia do
 // preço e do total no momento da compra, então pedido antigo não se mexe.
 export async function editarProduto(
+  anterior: Resultado | null,
+  dados: FormData,
+): Promise<Resultado> {
+  try {
+    return await editarProdutoDeVerdade(anterior, dados);
+  } catch (erro) {
+    console.error("[admin] falhou ao editar produto:", erro);
+    return {
+      ok: false,
+      erro: "Não deu para salvar. Tente de novo; se repetir, me chame.",
+    };
+  }
+}
+
+async function editarProdutoDeVerdade(
   _anterior: Resultado | null,
   dados: FormData,
 ): Promise<Resultado> {

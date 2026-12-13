@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { criarProduto, editarProduto } from "@/app/admin/produtos/acoes";
 
 // O formulário do produto, usado para cadastrar e para editar.
@@ -65,9 +66,40 @@ export default function FormularioDeProduto({
     editando ? editarProduto : criarProduto,
     null,
   );
+  const aviso = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+
+  // Leva a tela até o aviso. Sem isto, salvar no fim de uma página longa
+  // mostra a confirmação fora do campo de visão, e parece que nada
+  // aconteceu: foi exatamente o que aconteceu na primeira vez.
+  useEffect(() => {
+    if (resultado) aviso.current?.scrollIntoView({ block: "center" });
+  }, [resultado]);
+
+  // Depois de cadastrar, vai para a tela da peça. A confirmação aparece
+  // antes, por um instante, para a pessoa ver que deu certo em vez de ser
+  // jogada para outra página sem explicação.
+  useEffect(() => {
+    if (resultado?.ok && resultado.irPara) {
+      const tempo = setTimeout(() => router.push(resultado.irPara!), 900);
+      return () => clearTimeout(tempo);
+    }
+  }, [resultado, router]);
 
   return (
     <form action={enviar} className="mt-6 flex max-w-2xl flex-col gap-5">
+      <div ref={aviso} aria-live="polite">
+        {resultado?.ok === false && (
+          <p className="rounded-2xl border-2 border-primary bg-rose/40 px-5 py-4 text-[15px] font-medium text-primary-dark">
+            {resultado.erro}
+          </p>
+        )}
+        {resultado?.ok === true && (
+          <p className="rounded-2xl border-2 border-[#2f5a2a] bg-[#cfe6c9] px-5 py-4 text-[15px] font-semibold text-[#2f5a2a]">
+            {resultado.aviso ?? "Pronto, salvo."}
+          </p>
+        )}
+      </div>
       {produto && <input type="hidden" name="slug" value={produto.slug} />}
 
       <Campo rotulo="Nome da peça">
@@ -209,28 +241,24 @@ export default function FormularioDeProduto({
         </span>
       </label>
 
-      {resultado?.ok === false && (
-        <p className="rounded-2xl bg-rose/40 px-4 py-3 text-[14px] text-primary-dark">
-          {resultado.erro}
-        </p>
-      )}
-
       <div className="flex flex-wrap items-center gap-4 pt-1">
         <button
           type="submit"
           disabled={enviando}
           className="inline-flex h-12 cursor-pointer items-center rounded-full bg-primary px-7 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
+          {enviando && (
+            <span
+              aria-hidden
+              className="mr-2.5 h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent"
+            />
+          )}
           {enviando
             ? "Salvando..."
             : editando
               ? "Salvar alterações"
               : "Cadastrar produto"}
         </button>
-
-        {resultado?.ok === true && resultado.aviso && (
-          <span className="text-[14px] text-muted">{resultado.aviso}</span>
-        )}
 
         {!editando && (
           <p className="text-[13px] text-muted">
