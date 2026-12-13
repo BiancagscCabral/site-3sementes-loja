@@ -1,14 +1,31 @@
 "use client";
 
 import { useActionState } from "react";
-import { criarProduto } from "@/app/admin/produtos/acoes";
+import { criarProduto, editarProduto } from "@/app/admin/produtos/acoes";
 
-// Cadastro de produto novo.
+// O formulário do produto, usado para cadastrar e para editar.
 //
-// Só três coisas são obrigatórias: nome, categoria e preço. O resto pode
-// ficar para depois, inclusive a descrição e a foto — senão cadastrar uma
+// É um só de propósito: campo novo que aparecer aqui vale nos dois lugares,
+// sem ninguém lembrar de mexer no outro arquivo.
+//
+// Ao cadastrar, só três coisas são obrigatórias: nome, categoria e preço. O
+// resto fica para depois, inclusive a descrição e a foto, senão cadastrar uma
 // peça vira um formulário inteiro para preencher de uma vez, e a peça acaba
 // não sendo cadastrada.
+
+export type ProdutoParaEditar = {
+  slug: string;
+  name: string;
+  description: string;
+  priceCents: number;
+  categoryId: string;
+  sizes: string[];
+  colors: string[];
+  optionLabel: string | null;
+  stock: number;
+  allowsGiftCard: boolean;
+  active: boolean;
+};
 
 function Campo({
   rotulo,
@@ -31,20 +48,34 @@ function Campo({
 const CAIXA =
   "h-12 w-full rounded-2xl border border-border bg-background px-4 text-[15px] text-foreground outline-none transition-colors focus:border-primary";
 
+// Centavos viram "30,90" para a pessoa ler e editar como ela escreve preço.
+function paraCampo(centavos: number) {
+  return (centavos / 100).toFixed(2).replace(".", ",");
+}
+
 export default function FormularioDeProduto({
   categorias,
+  produto,
 }: {
   categorias: { id: string; name: string }[];
+  produto?: ProdutoParaEditar;
 }) {
-  const [resultado, enviar, enviando] = useActionState(criarProduto, null);
+  const editando = Boolean(produto);
+  const [resultado, enviar, enviando] = useActionState(
+    editando ? editarProduto : criarProduto,
+    null,
+  );
 
   return (
     <form action={enviar} className="mt-6 flex max-w-2xl flex-col gap-5">
+      {produto && <input type="hidden" name="slug" value={produto.slug} />}
+
       <Campo rotulo="Nome da peça">
         <input
           name="nome"
           required
-          autoFocus
+          autoFocus={!editando}
+          defaultValue={produto?.name}
           placeholder="Bracelete Aurora"
           className={CAIXA}
         />
@@ -52,7 +83,12 @@ export default function FormularioDeProduto({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Campo rotulo="Categoria">
-          <select name="categoria" required defaultValue="" className={CAIXA}>
+          <select
+            name="categoria"
+            required
+            defaultValue={produto?.categoryId ?? ""}
+            className={CAIXA}
+          >
             <option value="" disabled>
               Escolha uma
             </option>
@@ -64,11 +100,19 @@ export default function FormularioDeProduto({
           </select>
         </Campo>
 
-        <Campo rotulo="Preço">
+        <Campo
+          rotulo="Preço"
+          dica={
+            editando
+              ? "Mudar aqui não mexe em pedido já feito: cada pedido guarda o preço do dia da compra."
+              : undefined
+          }
+        >
           <input
             name="preco"
             required
             inputMode="decimal"
+            defaultValue={produto ? paraCampo(produto.priceCents) : undefined}
             placeholder="50,00"
             className={CAIXA}
           />
@@ -77,11 +121,12 @@ export default function FormularioDeProduto({
 
       <Campo
         rotulo="Descrição"
-        dica="Dá para deixar em branco e escrever depois. É o texto que responde o que a foto não mostra: material, tamanho, se é ajustável, como cuidar."
+        dica="É o texto que responde o que a foto não mostra: material, tamanho, se é ajustável, como cuidar."
       >
         <textarea
           name="descricao"
           rows={4}
+          defaultValue={produto?.description}
           placeholder="Feito à mão com miçangas japonesas, ajustável de 16 a 19 cm..."
           className="w-full rounded-2xl border border-border bg-background p-4 text-[15px] text-foreground outline-none transition-colors focus:border-primary"
         />
@@ -91,7 +136,12 @@ export default function FormularioDeProduto({
         rotulo="Tamanhos"
         dica="Separados por vírgula, se a peça tiver. G e GG custam R$ 5 a mais automaticamente."
       >
-        <input name="tamanhos" placeholder="P, M, G, GG" className={CAIXA} />
+        <input
+          name="tamanhos"
+          defaultValue={produto?.sizes.join(", ")}
+          placeholder="P, M, G, GG"
+          className={CAIXA}
+        />
       </Campo>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -101,6 +151,7 @@ export default function FormularioDeProduto({
         >
           <input
             name="opcoes"
+            defaultValue={produto?.colors.join(", ")}
             placeholder="Dourado, Prata"
             className={CAIXA}
           />
@@ -110,7 +161,12 @@ export default function FormularioDeProduto({
           rotulo="Nome dessa escolha"
           dica='Só se não for cor. Ex: "Tema", "Orixá".'
         >
-          <input name="rotuloDaOpcao" placeholder="Cor" className={CAIXA} />
+          <input
+            name="rotuloDaOpcao"
+            defaultValue={produto?.optionLabel ?? ""}
+            placeholder="Cor"
+            className={CAIXA}
+          />
         </Campo>
       </div>
 
@@ -118,7 +174,7 @@ export default function FormularioDeProduto({
         <input
           name="estoque"
           inputMode="numeric"
-          defaultValue="0"
+          defaultValue={produto ? String(produto.stock) : "0"}
           className={`${CAIXA} sm:max-w-[160px]`}
         />
       </Campo>
@@ -127,6 +183,7 @@ export default function FormularioDeProduto({
         <input
           type="checkbox"
           name="cartaoPresente"
+          defaultChecked={produto?.allowsGiftCard}
           className="mt-1 h-4 w-4 cursor-pointer accent-[var(--primary)]"
         />
         <span className="text-[14px] leading-6 text-foreground">
@@ -141,14 +198,13 @@ export default function FormularioDeProduto({
         <input
           type="checkbox"
           name="ativo"
-          defaultChecked
+          defaultChecked={produto ? produto.active : true}
           className="mt-1 h-4 w-4 cursor-pointer accent-[var(--primary)]"
         />
         <span className="text-[14px] leading-6 text-foreground">
           Mostrar na loja
           <span className="block text-[13px] text-muted">
-            Desmarque para cadastrar agora e publicar quando a foto estiver
-            pronta.
+            Desmarque para tirar a peça do catálogo sem apagar nada.
           </span>
         </span>
       </label>
@@ -165,12 +221,23 @@ export default function FormularioDeProduto({
           disabled={enviando}
           className="inline-flex h-12 cursor-pointer items-center rounded-full bg-primary px-7 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {enviando ? "Salvando..." : "Cadastrar produto"}
+          {enviando
+            ? "Salvando..."
+            : editando
+              ? "Salvar alterações"
+              : "Cadastrar produto"}
         </button>
-        <p className="text-[13px] text-muted">
-          Depois de salvar você cai na tela da peça, para mandar a foto e
-          cadastrar a embalagem.
-        </p>
+
+        {resultado?.ok === true && resultado.aviso && (
+          <span className="text-[14px] text-muted">{resultado.aviso}</span>
+        )}
+
+        {!editando && (
+          <p className="text-[13px] text-muted">
+            Depois de salvar você cai na tela da peça, para mandar a foto e
+            cadastrar a embalagem.
+          </p>
+        )}
       </div>
     </form>
   );

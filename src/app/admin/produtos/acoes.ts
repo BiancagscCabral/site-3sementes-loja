@@ -352,3 +352,73 @@ export async function criarProduto(
   // procurar o que acabou de criar.
   redirect(`/admin/produtos/${slug}`);
 }
+
+// Edição de produto já cadastrado.
+//
+// O endereço na loja (o slug) NÃO muda junto com o nome, de propósito. Ele é
+// o que está em link compartilhado, em print de conversa e no favorito de
+// quem guardou a peça. E é também o que liga a foto ao produto no
+// "npm run fotos": trocar o endereço órfã as fotos da pasta local.
+//
+// Mudar o preço é seguro para o que já foi vendido: o pedido guarda cópia do
+// preço e do total no momento da compra, então pedido antigo não se mexe.
+export async function editarProduto(
+  _anterior: Resultado | null,
+  dados: FormData,
+): Promise<Resultado> {
+  await exigirAdmin();
+
+  const slug = String(dados.get("slug") ?? "");
+  const produto = await prisma.product.findUnique({
+    where: { slug },
+    select: { id: true },
+  });
+  if (!produto) return { ok: false, erro: "Produto não encontrado." };
+
+  const nome = String(dados.get("nome") ?? "").trim();
+  const categoriaId = String(dados.get("categoria") ?? "");
+  const precoCents = paraCentavos(String(dados.get("preco") ?? ""));
+
+  if (!nome) return { ok: false, erro: "O produto precisa de um nome." };
+  if (precoCents === null) {
+    return { ok: false, erro: "Informe um preço maior que zero." };
+  }
+
+  const categoria = await prisma.category.findUnique({
+    where: { id: categoriaId },
+    select: { id: true },
+  });
+  if (!categoria) return { ok: false, erro: "Essa categoria não existe." };
+
+  const opcoes = paraLista(String(dados.get("opcoes") ?? ""));
+  const rotuloDaOpcao = String(dados.get("rotuloDaOpcao") ?? "").trim();
+
+  const estoqueCru = String(dados.get("estoque") ?? "").trim();
+  const estoque = estoqueCru ? Number(estoqueCru) : 0;
+  if (!Number.isFinite(estoque) || estoque < 0) {
+    return { ok: false, erro: "O estoque precisa ser um número." };
+  }
+
+  await prisma.product.update({
+    where: { id: produto.id },
+    data: {
+      name: nome,
+      description: String(dados.get("descricao") ?? "").trim(),
+      priceCents: precoCents,
+      categoryId: categoria.id,
+      sizes: paraLista(String(dados.get("tamanhos") ?? "")),
+      colors: opcoes,
+      optionLabel: opcoes.length > 0 && rotuloDaOpcao ? rotuloDaOpcao : null,
+      allowsGiftCard: dados.get("cartaoPresente") === "on",
+      stock: Math.round(estoque),
+      active: dados.get("ativo") === "on",
+    },
+  });
+
+  revalidatePath("/admin/produtos");
+  revalidatePath(`/admin/produtos/${slug}`);
+  revalidatePath(`/produtos/${slug}`);
+  revalidatePath("/");
+
+  return { ok: true, aviso: "Alterações salvas." };
+}

@@ -6,6 +6,7 @@ import { ehFotoEnviadaPeloPainel } from "@/lib/storage";
 import { embalagemDaCategoria } from "@/lib/embalagem";
 import FotosDoProduto from "@/components/FotosDoProduto";
 import EmbalagemDoProduto from "@/components/EmbalagemDoProduto";
+import FormularioDeProduto from "@/components/admin/FormularioDeProduto";
 
 export const dynamic = "force-dynamic";
 
@@ -25,8 +26,15 @@ export default async function FotosDeUmProduto({
     select: {
       name: true,
       slug: true,
+      description: true,
+      priceCents: true,
+      categoryId: true,
+      sizes: true,
       colors: true,
       optionLabel: true,
+      stock: true,
+      allowsGiftCard: true,
+      active: true,
       weightGrams: true,
       heightCm: true,
       widthCm: true,
@@ -53,6 +61,11 @@ export default async function FotosDeUmProduto({
   if (!produto) notFound();
 
   const estimativa = embalagemDaCategoria(produto.category.slug);
+
+  const categorias = await prisma.category.findMany({
+    orderBy: { name: "asc" },
+    select: { id: true, name: true },
+  });
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-10 sm:px-6 sm:py-14">
@@ -100,6 +113,13 @@ export default async function FotosDeUmProduto({
           comprimento: estimativa.comprimentoCm,
         }}
       />
+
+      <section className="mt-10 border-t border-border pt-8">
+        <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+          Dados do produto
+        </h2>
+        <FormularioDeProduto categorias={categorias} produto={produto} />
+      </section>
     </div>
   );
 }
