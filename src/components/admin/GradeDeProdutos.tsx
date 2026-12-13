@@ -30,6 +30,17 @@ export default function GradeDeProdutos({
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState(categoriaInicial);
 
+  // A categoria escolhida vai para o endereço: assim, ao abrir um produto e
+  // voltar pelo navegador, a mesma seção continua aberta.
+  const escolherCategoria = (slug: string) => {
+    setCategoria(slug);
+    window.history.replaceState(
+      null,
+      "",
+      slug ? `/admin/produtos?categoria=${slug}` : "/admin/produtos",
+    );
+  };
+
   const visiveis = useMemo(() => {
     const termo = busca.trim().toLowerCase();
     return produtos.filter((p) => {
@@ -68,7 +79,7 @@ export default function GradeDeProdutos({
             <button
               key={item.slug || "todas"}
               type="button"
-              onClick={() => setCategoria(item.slug)}
+              onClick={() => escolherCategoria(item.slug)}
               aria-pressed={ativa}
               className={`cursor-pointer whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors ${
                 ativa

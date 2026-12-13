@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { criarProduto, editarProduto } from "@/app/admin/produtos/acoes";
+import EscolhaDeCores from "@/components/admin/EscolhaDeCores";
+import { opcaoEhCor } from "@/components/coresDosProdutos";
 import {
   Select,
   SelectContent,
@@ -35,6 +37,18 @@ export type ProdutoParaEditar = {
   active: boolean;
 };
 
+// Nestas categorias a escolha é de cor do metal, então vira botão de marcar.
+// Nas outras (guias, flores, decoração) continua de escrever, porque lá é cor de
+// orixá, tema de buquê e outras coisas sem lista fixa.
+const CATEGORIAS_DE_ACESSORIO = [
+  "braceletes",
+  "colares",
+  "pulseiras",
+  "tornozeleiras",
+  "aneis",
+  "acessorios",
+];
+
 function Campo({
   rotulo,
   dica,
@@ -65,7 +79,7 @@ export default function FormularioDeProduto({
   categorias,
   produto,
 }: {
-  categorias: { id: string; name: string }[];
+  categorias: { id: string; name: string; slug: string }[];
   produto?: ProdutoParaEditar;
 }) {
   const editando = Boolean(produto);
@@ -75,6 +89,17 @@ export default function FormularioDeProduto({
   );
   const aviso = useRef<HTMLDivElement>(null);
   const router = useRouter();
+
+  const [categoriaId, setCategoriaId] = useState(produto?.categoryId ?? "");
+  const categoria = categorias.find((item) => item.id === categoriaId);
+  // Peça cuja escolha tem outro nome ("Tema") não é de cor: fica de escrever.
+  const coresEmBotoes =
+    CATEGORIAS_DE_ACESSORIO.includes(categoria?.slug ?? "") &&
+    opcaoEhCor(produto?.optionLabel);
+  // Buquê e flor têm tamanho próprio de cada peça, sem P, M, G. Se alguma já
+  // tiver tamanho gravado, o campo aparece, para salvar não apagar sem avisar.
+  const temTamanho =
+    categoria?.slug !== "flores-eternas" || Boolean(produto?.sizes.length);
 
   // Leva a tela até o aviso. Sem isto, salvar no fim de uma página longa
   // mostra a confirmação fora do campo de visão, e parece que nada
@@ -131,7 +156,8 @@ export default function FormularioDeProduto({
           <Select
             name="categoria"
             required
-            defaultValue={produto?.categoryId}
+            value={categoriaId}
+            onValueChange={setCategoriaId}
           >
             <SelectTrigger
               aria-labelledby="rotulo-categoria"
@@ -181,43 +207,49 @@ export default function FormularioDeProduto({
         />
       </Campo>
 
-      <Campo
-        rotulo="Tamanhos"
-        dica="Separados por vírgula, se a peça tiver. G e GG custam R$ 5 a mais automaticamente."
-      >
-        <input
-          name="tamanhos"
-          defaultValue={produto?.sizes.join(", ")}
-          placeholder="P, M, G, GG"
-          className={CAIXA}
-        />
-      </Campo>
-
-      <div className="grid gap-5 sm:grid-cols-2">
+      {temTamanho && (
         <Campo
-          rotulo="Cores ou temas"
-          dica="Separados por vírgula. A cliente escolhe na página."
+          rotulo="Tamanhos"
+          dica="Separados por vírgula, se a peça tiver. G e GG custam R$ 5 a mais automaticamente."
         >
           <input
-            name="opcoes"
-            defaultValue={produto?.colors.join(", ")}
-            placeholder="Dourado, Prata"
+            name="tamanhos"
+            defaultValue={produto?.sizes.join(", ")}
+            placeholder="P, M, G, GG"
             className={CAIXA}
           />
         </Campo>
+      )}
 
-        <Campo
-          rotulo="Nome dessa escolha"
-          dica='Só se não for cor. Ex: "Tema", "Orixá".'
-        >
-          <input
-            name="rotuloDaOpcao"
-            defaultValue={produto?.optionLabel ?? ""}
-            placeholder="Cor"
-            className={CAIXA}
-          />
-        </Campo>
-      </div>
+      {coresEmBotoes ? (
+        <EscolhaDeCores iniciais={produto?.colors ?? []} />
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Campo
+            rotulo="Cores ou temas"
+            dica="Separados por vírgula. A cliente escolhe na página."
+          >
+            <input
+              name="opcoes"
+              defaultValue={produto?.colors.join(", ")}
+              placeholder="Dourado, Prata"
+              className={CAIXA}
+            />
+          </Campo>
+
+          <Campo
+            rotulo="Nome dessa escolha"
+            dica='Só se não for cor. Ex: "Tema", "Orixá".'
+          >
+            <input
+              name="rotuloDaOpcao"
+              defaultValue={produto?.optionLabel ?? ""}
+              placeholder="Cor"
+              className={CAIXA}
+            />
+          </Campo>
+        </div>
+      )}
 
       <Campo rotulo="Estoque" dica="Deixe 0 se for feito sob encomenda.">
         <input

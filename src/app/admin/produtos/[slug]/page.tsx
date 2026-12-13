@@ -64,16 +64,16 @@ export default async function FotosDeUmProduto({
 
   const categorias = await prisma.category.findMany({
     orderBy: { name: "asc" },
-    select: { id: true, name: true },
+    select: { id: true, name: true, slug: true },
   });
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-10 sm:px-6 sm:py-14">
       <Link
-        href="/admin/produtos"
+        href={`/admin/produtos?categoria=${produto.category.slug}`}
         className="text-[13px] text-muted underline underline-offset-4 transition-colors hover:text-foreground"
       >
-        Voltar para a lista
+        Voltar para {produto.category.name}
       </Link>
 
       <div className="mt-4 border-b-2 border-foreground pb-2.5">
