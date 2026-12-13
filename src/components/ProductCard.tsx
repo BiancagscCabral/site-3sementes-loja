@@ -34,7 +34,9 @@ export default function ProductCard({
   colors = [],
   optionLabel,
   acao,
-  sizes = "(max-width: 640px) 50vw, 260px",
+  // Foto quadrada num cartão 4:5 é ampliada em 25% para preencher a altura,
+  // por isso se pede uma imagem um pouco maior que o cartão.
+  sizes = "(max-width: 640px) 60vw, 360px",
 }: {
   slug: string;
   name: string;
@@ -54,7 +56,9 @@ export default function ProductCard({
   return (
     <div className="product-card overflow-hidden rounded-2xl border border-border bg-surface">
       <Link href={`/produtos/${slug}`} className="block">
-        <span className="relative block aspect-square bg-muted-bg">
+        {/* 4:5 mostra quase inteiras as fotos em pé (3:4) sem cortar demais as
+            quadradas: cada lado perde cerca de um décimo. */}
+        <span className="relative block aspect-[4/5] bg-muted-bg">
           {opcoes && (
             <span className="absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-bold leading-none text-foreground">
               {opcoes}

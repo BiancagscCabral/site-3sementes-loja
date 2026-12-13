@@ -165,7 +165,7 @@ function Vitrine({
 }) {
   return (
     <section id={id} className="scroll-mt-28 px-5 py-10 sm:px-6 sm:py-12">
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         <TituloDeSecao>{titulo}</TituloDeSecao>
 
         <div className="mt-7">
@@ -173,7 +173,7 @@ function Vitrine({
             {produtos.map((produto) => (
               <div
                 key={produto.slug}
-                className="w-[44%] shrink-0 snap-start sm:w-[calc((100%-78px)/4)]"
+                className="w-[62%] shrink-0 snap-start sm:w-[calc((100%-52px)/3)] lg:w-[calc((100%-78px)/4)]"
               >
                 <ProductCard
                   slug={produto.slug}
@@ -182,7 +182,7 @@ function Vitrine({
                   image={produto.images[0]}
                   colors={produto.colors}
                   optionLabel={produto.optionLabel}
-                  sizes="(max-width: 640px) 44vw, 240px"
+                  sizes="(max-width: 640px) 80vw, 360px"
                 />
               </div>
             ))}

@@ -332,7 +332,7 @@ export default function ListaDaCategoria({
               </button>
             </div>
           ) : (
-            <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
               {lista.map((p) => (
                 <li key={p.slug}>
                   <ProductCard
@@ -342,7 +342,7 @@ export default function ListaDaCategoria({
                     image={p.image}
                     colors={p.colors}
                     optionLabel={p.optionLabel}
-                    sizes="(max-width: 640px) 50vw, 240px"
+                    sizes="(max-width: 640px) 60vw, 360px"
                     acao={
                       <BotaoAdicionar
                         slug={p.slug}

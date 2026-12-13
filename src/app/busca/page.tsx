@@ -37,7 +37,7 @@ export default async function BuscaPage(props: PageProps<"/busca">) {
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10 sm:px-6 sm:py-14">
+    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-6 sm:py-14">
       <h1 className="font-display text-[30px] font-semibold leading-tight text-primary sm:text-[38px]">
         {term ? `Resultados para "${term}"` : "Buscar produtos"}
       </h1>
