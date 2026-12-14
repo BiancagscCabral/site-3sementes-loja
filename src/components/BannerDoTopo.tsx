@@ -37,13 +37,12 @@ export default function BannerDoTopo({ fotos }: { fotos: FotoDoBanner[] }) {
         <div className="md:max-w-[44%]">
           <div className="relative w-fit">
             <h1 className="max-w-[12ch] font-display text-[40px] font-semibold leading-[1.05] text-primary md:text-[46px] lg:text-[56px]">
-              Feito à mão, cheio de significado.
+              Com carinho, 3S.
             </h1>
             <Flor className="pointer-events-none absolute -top-1 left-full ml-4 hidden h-16 w-16 text-sun lg:block" />
           </div>
           <p className="mt-4 max-w-[34ch] text-base leading-7 text-foreground sm:text-lg">
-            <span className="block">Com carinho, 3S.</span>
-            <span className="block">Produtos artesanais feitos à mão.</span>
+            Produtos artesanais feitos à mão.
           </p>
           <Link
             href="#categorias"
