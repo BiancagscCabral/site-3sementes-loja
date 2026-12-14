@@ -56,16 +56,19 @@ export default function BannerDoTopo({ fotos }: { fotos: FotoDoBanner[] }) {
       </svg>
 
       <div className="relative z-10 mx-auto h-full w-full max-w-5xl px-5 pb-6 pt-8 sm:px-6 md:flex md:items-center md:py-0">
-        <div className="md:max-w-[44%]">
-          <h1 className="max-w-[12ch] font-display text-[40px] font-semibold leading-[1.05] text-primary md:text-[46px] lg:text-[56px]">
-            Com carinho, 3S.
+        {/* Texto centralizado no espaço creme, com o título grande, para o
+            lado esquerdo não ficar vazio. */}
+        <div className="flex flex-col items-center text-center md:w-[46%]">
+          <h1 className="font-display text-[46px] font-semibold leading-[1.02] text-primary md:text-[50px] lg:text-[62px] xl:text-[68px]">
+            <span className="block whitespace-nowrap">Com carinho,</span>
+            <span className="block">3S.</span>
           </h1>
-          <p className="mt-4 max-w-[34ch] text-base leading-7 text-foreground sm:text-lg">
+          <p className="mt-5 max-w-[26ch] text-lg leading-8 text-foreground lg:text-[22px]">
             Produtos artesanais feitos à mão.
           </p>
           <Link
             href="#categorias"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary-dark"
+            className="mt-7 inline-flex items-center gap-2 rounded-full bg-primary px-9 py-4 text-[16px] font-semibold text-primary-foreground transition-colors hover:bg-primary-dark"
           >
             Conheça a loja
             <IconeSeta className="h-[18px] w-[18px]" />
