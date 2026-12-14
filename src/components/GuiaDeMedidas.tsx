@@ -34,32 +34,42 @@ export default function GuiaDeMedidas() {
         Como medir seu braço
       </button>
 
+      {/* Sem moldura: só a arte sobre o fundo escuro, com o Fechar embaixo,
+          no meio. */}
       <dialog
         ref={janela}
         aria-label="Como medir o seu braço"
-        // Clique no fundo escuro (fora do conteúdo) também fecha.
+        // Clique no fundo escuro (fora da arte e do botão) também fecha.
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
-        className="m-auto max-h-[94dvh] max-w-[94vw] overflow-y-auto rounded-3xl bg-surface p-0 backdrop:bg-foreground/60"
+        className="m-auto max-h-[96dvh] max-w-[94vw] overflow-y-auto bg-transparent p-0 backdrop:bg-foreground/70"
       >
-        <div className="flex justify-end px-3 py-2">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) janela.current?.close();
+          }}
+          className="flex flex-col items-center gap-3"
+        >
+          <Image
+            src="/img/guia-medir-braco-2.webp"
+            alt="Como medir o seu braço: enrole uma linha no braço, justinha sem apertar, e meça a linha na régua. P: 20 a 25 cm. M: 25 a 30 cm. G: 30 a 35 cm. GG: 35 a 40 cm."
+            width={941}
+            height={1672}
+            sizes="(min-width: 640px) 480px, 94vw"
+            loading="eager"
+            // Largura já calculada (a menor entre 440px, a tela e o que cabe na
+            // altura), para o espaço existir antes de a arte carregar.
+            className="h-auto w-[min(440px,94vw,calc((96dvh-60px)*0.5628))] rounded-3xl bg-muted-bg"
+          />
           <button
             type="button"
             onClick={() => janela.current?.close()}
-            className="h-10 cursor-pointer rounded-full border border-primary px-5 text-[14px] font-semibold text-primary transition-colors hover:bg-secondary"
+            className="h-11 shrink-0 cursor-pointer rounded-full bg-surface px-8 text-[15px] font-semibold text-primary transition-colors hover:bg-secondary"
           >
             Fechar
           </button>
         </div>
-        <Image
-          src="/img/guia-medir-braco.webp"
-          alt="Como medir o seu braço: enrole uma linha no braço, justinha sem apertar, e meça a linha na régua. P: 20 a 25 cm. M: 25 a 30 cm. G: 30 a 35 cm. GG: 35 a 40 cm."
-          width={941}
-          height={1672}
-          sizes="(min-width: 640px) 480px, 94vw"
-          className="h-auto max-h-[calc(94dvh-56px)] w-auto max-w-[min(440px,94vw)]"
-        />
       </dialog>
     </>
   );

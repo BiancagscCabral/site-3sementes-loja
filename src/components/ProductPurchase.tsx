@@ -159,9 +159,9 @@ export default function ProductPurchase({
         <div className="mt-6 flex flex-col gap-2.5">
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-[14px] font-semibold">Tamanho</span>
-            <span className="text-[12px] text-muted">
-              {size ? SIZE_GUIDE[size] : "Meça a circunferência do braço"}
-            </span>
+            {size && (
+              <span className="text-[12px] text-muted">{SIZE_GUIDE[size]}</span>
+            )}
           </div>
           <div className="flex flex-wrap gap-2.5">
             {sizes.map((option) => (
