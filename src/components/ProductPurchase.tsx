@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/lib/cart";
+import GuiaDeMedidas from "@/components/GuiaDeMedidas";
 import { useProductOption } from "@/components/ProductOptionContext";
 import { getWhatsAppUrl, priceForSize, SIZE_GUIDE } from "@/lib/catalog";
 import { formatPriceCents } from "@/lib/format";
@@ -175,6 +176,7 @@ export default function ProductPurchase({
               />
             ))}
           </div>
+          {categorySlug === "braceletes" && <GuiaDeMedidas />}
           {erro === "tamanho" && (
             <span className="text-[12px] text-danger">
               Escolha o tamanho antes de adicionar.
