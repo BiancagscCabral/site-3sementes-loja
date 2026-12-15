@@ -4,6 +4,7 @@ import { usuarioAtual } from "@/lib/supabase/servidor";
 import { enviarEmailSemEsperar } from "@/lib/email";
 import { registrarEventoSemQuebrar } from "@/lib/eventos-do-pedido";
 import { documentoValido, soDigitos } from "@/lib/documento";
+import { conferirCupom } from "@/lib/cupom";
 import { emailPedidoRecebido } from "@/lib/emails-do-pedido";
 
 export type ItemRecebido = {
@@ -14,6 +15,7 @@ export type ItemRecebido = {
 };
 
 export type CorpoDoPedido = {
+  cupom?: string;
   cliente?: {
     nome?: string;
     telefone?: string;
@@ -106,6 +108,26 @@ export async function criarPedido(
     documento = soDigitos(documentoCru);
   }
 
+  // O cupom é conferido AQUI, no servidor, com o preço que o servidor
+  // calculou. O navegador manda só o código digitado: se ele mandasse o valor
+  // do desconto, qualquer um daria a si mesmo 100%.
+  const email = corpo.cliente?.email?.trim() || null;
+  const cupom = await conferirCupom({
+    codigo: String(corpo.cupom ?? ""),
+    email,
+    telefone,
+    produtosCents,
+  });
+  // Cupom digitado e recusado para o pedido, em vez de ignorado em silêncio.
+  //
+  // Ignorar cobraria mais do que a tela mostrou, e a cliente só descobriria
+  // na hora de pagar, achando que o site mentiu. Recusar deixa ela tirar o
+  // cupom e seguir sabendo o que vai pagar.
+  if (!cupom.vale && cupom.motivo) {
+    throw new ErroDePedido(cupom.motivo);
+  }
+  const descontoCents = cupom.vale ? cupom.descontoCents : 0;
+
   // A conta vem da sessão no servidor, nunca do que o navegador mandou.
   const usuario = await usuarioAtual();
 
@@ -116,12 +138,14 @@ export async function criarPedido(
       customerName: nome,
       customerPhone: telefone,
       customerDocument: documento,
-      customerEmail: corpo.cliente?.email?.trim() || usuario?.email || null,
+      customerEmail: email || usuario?.email || null,
       shippingAddress: corpo.endereco ?? {},
       deliveryMethod: corpo.entrega?.metodo ?? null,
       shippingService: corpo.entrega?.servico ?? null,
       shippingCents: freteCents,
-      totalCents: produtosCents + (freteCents ?? 0),
+      couponCode: cupom.vale ? cupom.codigo : null,
+      discountCents: descontoCents || null,
+      totalCents: produtosCents - descontoCents + (freteCents ?? 0),
       status,
       items: { create: linhas },
     },
@@ -149,6 +173,8 @@ function avisarDoPedidoNovo(
     shippingCents: pedido.shippingCents,
     shippingService: pedido.shippingService,
     items: pedido.items,
+    couponCode: pedido.couponCode,
+    discountCents: pedido.discountCents,
   };
 
   if (pedido.customerEmail) {

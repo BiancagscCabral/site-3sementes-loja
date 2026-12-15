@@ -99,6 +99,12 @@ model Order {
   // Aceitar os dois evita obrigar a loja a extrair o código de dentro do link.
   tracking String?
 
+  // Cupom usado, e quanto ele tirou. Guardados no pedido, nao recalculados:
+  // se a regra do cupom mudar amanha, o pedido de hoje continua contando a
+  // mesma historia.
+  couponCode    String?
+  discountCents Int?
+
   status     OrderStatus  @default(AWAITING_PAYMENT)
   items      OrderItem[]
   events     OrderEvent[]

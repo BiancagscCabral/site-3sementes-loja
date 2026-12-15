@@ -108,6 +108,17 @@ export default async function PedidoPage(props: PageProps<"/pedido/[code]">) {
           ))}
         </ul>
 
+        {pedido.discountCents != null && pedido.discountCents > 0 && (
+          <div className="mt-3 flex gap-3 border-t border-border pt-3 text-[15px]">
+            <span className="flex-1 text-[#2f5a2a]">
+              Cupom {pedido.couponCode}
+            </span>
+            <span className="font-medium text-[#2f5a2a]">
+              -{formatPriceCents(pedido.discountCents)}
+            </span>
+          </div>
+        )}
+
         {pedido.shippingService && (
           <div className="mt-3 flex gap-3 border-t border-border pt-3 text-[15px]">
             <span className="flex-1 text-muted">

@@ -130,6 +130,8 @@ async function avisarDoPagamento(
     totalCents: number;
     shippingCents: number | null;
     shippingService: string | null;
+    couponCode: string | null;
+    discountCents: number | null;
   },
   valorPago: number | null | undefined,
   meio: string | null | undefined,
@@ -153,6 +155,8 @@ async function avisarDoPagamento(
     shippingCents: pedido.shippingCents,
     shippingService: pedido.shippingService,
     items: itens,
+    couponCode: pedido.couponCode,
+    discountCents: pedido.discountCents,
   };
 
   // A cliente só é avisada quando o valor fecha: dizer "pagamento confirmado"

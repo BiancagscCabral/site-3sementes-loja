@@ -39,6 +39,8 @@ export type PedidoDoEmail = {
   shippingCents: number | null;
   shippingService: string | null;
   items: ItemDoEmail[];
+  couponCode?: string | null;
+  discountCents?: number | null;
 };
 
 function enderecoDoSite() {
@@ -81,6 +83,16 @@ function linhasDosItens(itens: ItemDoEmail[]) {
 }
 
 export function resumoDoPedido(pedido: PedidoDoEmail) {
+  // Sem esta linha o total chega menor que a soma dos itens, e quem lê fica
+  // sem saber por quê.
+  const desconto =
+    pedido.discountCents && pedido.discountCents > 0
+      ? `<tr>
+          <td style="padding:10px 0;font-size:14px;color:#2f5a2a;text-align:left">Cupom ${escapar(pedido.couponCode ?? "")}</td>
+          <td style="padding:10px 0;font-size:14px;color:#2f5a2a;text-align:right;white-space:nowrap">-${formatPriceCents(pedido.discountCents)}</td>
+        </tr>`
+      : "";
+
   const frete =
     pedido.shippingCents === null
       ? `<tr>
@@ -101,6 +113,7 @@ export function resumoDoPedido(pedido: PedidoDoEmail) {
   return `
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       ${linhasDosItens(pedido.items)}
+      ${desconto}
       ${frete}
       <tr>
         <td style="padding:12px 0 0;font-size:15px;font-weight:bold;color:${ESCURO};text-align:left">Total</td>

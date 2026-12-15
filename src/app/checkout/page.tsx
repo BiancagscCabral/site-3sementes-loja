@@ -8,6 +8,7 @@ import { formatPriceCents } from "@/lib/format";
 import { getWhatsAppUrl } from "@/lib/catalog";
 import { aceitaUberFlash, UBER_FLASH } from "@/lib/entrega";
 import { documentoValido, formatarDocumento } from "@/lib/documento";
+import { CUPOM_PRIMEIRA_COMPRA, descontoSobre, ehOCupom } from "@/lib/cupom-regras";
 
 type Form = {
   nome: string;
@@ -118,10 +119,16 @@ export default function CheckoutPage() {
   const [enviando, setEnviando] = useState(false);
   const router = useRouter();
   const [pagando, setPagando] = useState(false);
+  const [cupom, setCupom] = useState("");
+  const [cupomRecusado, setCupomRecusado] = useState<string | null>(null);
   const [erroPagamento, setErroPagamento] = useState<string | null>(null);
 
   const fretecents = uberFlashEscolhido ? 0 : (freteEscolhido?.precoCents ?? 0);
-  const totalComFrete = totalCents + fretecents;
+  // O desconto mostrado aqui é só para a pessoa ver antes de pagar. Quem
+  // decide de verdade é o servidor, que refaz a conta com os preços dele.
+  const cupomVale = ehOCupom(cupom) && !cupomRecusado;
+  const descontoCents = cupomVale ? descontoSobre(totalCents) : 0;
+  const totalComFrete = totalCents - descontoCents + fretecents;
 
   // Busca as opções de entrega assim que o CEP fica completo.
   const calcularFrete = async (rawCep: string) => {
@@ -219,6 +226,7 @@ export default function CheckoutPage() {
   };
 
   const corpoDoPedido = () => ({
+    cupom,
     cliente: {
       nome: form.nome,
       telefone: form.telefone,
@@ -276,6 +284,14 @@ export default function CheckoutPage() {
       });
       const dados = await resposta.json();
 
+      // Cupom recusado pelo servidor: avisa no campo dele em vez de abrir um
+      // pagamento com valor diferente do que a tela mostrou.
+      if (!resposta.ok && dados.erro) {
+        aba?.close();
+        setCupomRecusado(String(dados.erro));
+        return;
+      }
+
       if (resposta.ok && dados.url) {
         clear();
         if (aba) {
@@ -325,6 +341,12 @@ export default function CheckoutPage() {
       });
       const dados = await resposta.json();
       if (resposta.ok && dados.codigo) codigo = dados.codigo;
+      // O servidor recusou o cupom: mostra o motivo no campo dele, em vez de
+      // seguir e cobrar um valor diferente do que está na tela.
+      if (!resposta.ok && dados.erro) {
+        setCupomRecusado(String(dados.erro));
+        return;
+      }
     } catch {
       // sem internet ou banco fora do ar: segue para o WhatsApp mesmo assim
     }
@@ -649,6 +671,36 @@ export default function CheckoutPage() {
             ))}
           </ul>
 
+          <div className="mt-4 border-t border-border pt-3">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-[13px] font-medium text-foreground">
+                Cupom de desconto
+              </span>
+              <input
+                value={cupom}
+                onChange={(evento) => {
+                  setCupom(evento.target.value.toUpperCase());
+                  setCupomRecusado(null);
+                }}
+                placeholder="Tem um cupom? Digite aqui"
+                className="h-11 w-full rounded-2xl border border-border bg-background px-3.5 text-sm uppercase text-foreground outline-none transition-colors placeholder:normal-case placeholder:text-muted focus:border-accent"
+              />
+            </label>
+            {cupomVale && (
+              <p className="mt-1.5 text-[13px] text-[#2f5a2a]">
+                Cupom aplicado. Confirmamos na hora de fechar o pedido.
+              </p>
+            )}
+            {cupom.trim() && !ehOCupom(cupom) && (
+              <p className="mt-1.5 text-[13px] text-muted">
+                Esse cupom não existe.
+              </p>
+            )}
+            {cupomRecusado && (
+              <p className="mt-1.5 text-[13px] text-danger">{cupomRecusado}</p>
+            )}
+          </div>
+
           <div className="mt-4 flex flex-col gap-2 border-t border-border pt-3">
             <div className="flex items-baseline justify-between text-[13px]">
               <span className="text-muted">Produtos</span>
@@ -656,6 +708,16 @@ export default function CheckoutPage() {
                 {formatPriceCents(totalCents)}
               </span>
             </div>
+            {descontoCents > 0 && (
+              <div className="flex items-baseline justify-between text-[13px]">
+                <span className="text-[#2f5a2a]">
+                  Cupom {CUPOM_PRIMEIRA_COMPRA}
+                </span>
+                <span className="font-medium text-[#2f5a2a]">
+                  -{formatPriceCents(descontoCents)}
+                </span>
+              </div>
+            )}
             <div className="flex items-baseline justify-between text-[13px]">
               <span className="text-muted">Frete</span>
               <span className="font-medium text-foreground">

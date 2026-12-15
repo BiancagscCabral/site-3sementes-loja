@@ -48,12 +48,26 @@ export async function POST(request: Request) {
   }
 
   try {
+    // O desconto entra no preço de cada item, e não numa linha separada: a
+    // InfinitePay recusa linha de valor negativo (testado, 422).
+    const produtosCents = pedido.items.reduce(
+      (soma, item) => soma + item.unitPriceCents * item.quantity,
+      0,
+    );
+    const desconto = pedido.discountCents ?? 0;
+
     const itens = pedido.items.map((item) => ({
-      description: item.variantName
-        ? `${item.productName} (${item.variantName})`
-        : item.productName,
+      description:
+        (item.variantName
+          ? `${item.productName} (${item.variantName})`
+          : item.productName) + (desconto > 0 ? ` - ${pedido.couponCode}` : ""),
       quantity: item.quantity,
-      price: item.unitPriceCents,
+      price:
+        desconto > 0 && produtosCents > 0
+          ? Math.round(
+              item.unitPriceCents * (1 - desconto / produtosCents),
+            )
+          : item.unitPriceCents,
     }));
 
     // O frete vai como uma linha a mais, para o total cobrado bater com o pedido.
@@ -63,6 +77,34 @@ export async function POST(request: Request) {
         quantity: 1,
         price: pedido.shippingCents,
       });
+    }
+
+    // Arredondar item a item deixa sobra de centavos. Se o link cobrasse mais
+    // que o pedido, a cliente pagaria a mais; se cobrasse menos, a conferência
+    // do pagamento recusaria o valor e o pedido ficaria preso. Então a sobra é
+    // jogada no último item, e o total passa a bater na casa do centavo.
+    const somaDoLink = itens.reduce(
+      (soma, item) => soma + item.price * item.quantity,
+      0,
+    );
+    const sobra = pedido.totalCents - somaDoLink;
+    if (sobra !== 0 && itens.length > 0) {
+      const ultimo = itens[itens.length - 1];
+      ultimo.price += Math.round(sobra / ultimo.quantity);
+    }
+
+    const conferencia = itens.reduce(
+      (soma, item) => soma + item.price * item.quantity,
+      0,
+    );
+    if (conferencia !== pedido.totalCents) {
+      console.error(
+        `[pagamento] ${pedido.code}: link somaria ${conferencia}, pedido e ${pedido.totalCents}`,
+      );
+      return NextResponse.json(
+        { erro: "Não conseguimos montar o pagamento. Chame a loja." },
+        { status: 500 },
+      );
     }
 
     const endereco = (pedido.shippingAddress ?? {}) as Record<string, string>;

@@ -24,6 +24,7 @@ export type PedidoDaLista = {
   endereco: string[];
   itens: string[];
   entrega: string;
+  desconto: string | null;
   rastreio: string | null;
   historico: { status: string; origem: string | null; createdAt: Date }[];
 };
@@ -220,6 +221,11 @@ export default function ListaDePedidos({
                             ))}
                           </ul>
                           <span className="mt-1.5 block">{pedido.entrega}</span>
+                          {pedido.desconto && (
+                            <span className="block text-[#2f5a2a]">
+                              {pedido.desconto}
+                            </span>
+                          )}
                         </div>
                       </div>
 

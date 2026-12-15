@@ -127,6 +127,10 @@ export default async function AdminPage() {
             item.variantName ? ` (${item.variantName})` : ""
           }: ${formatPriceCents(item.unitPriceCents * item.quantity)}`,
       ),
+      desconto:
+        pedido.discountCents && pedido.discountCents > 0
+          ? `Cupom ${pedido.couponCode}: -${formatPriceCents(pedido.discountCents)}`
+          : null,
       rastreio: pedido.tracking,
       historico: pedido.events,
       entrega: `Entrega: ${pedido.shippingService ?? "não escolhida"}${
