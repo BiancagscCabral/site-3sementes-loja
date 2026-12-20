@@ -9,6 +9,13 @@ const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL;
 
 const nextConfig: NextConfig = {
   images: {
+    // As fotos saem direto do arquivo, sem o redimensionamento da Vercel: no
+    // plano atual ele tem um limite mensal e, quando estoura, a foto que ainda
+    // não estava guardada volta com erro 402 e aparece quebrada (foi o que os
+    // visitantes viram, principalmente no celular). Só dá para religar com um
+    // plano que aguente o volume. Enquanto estiver assim, vale subir fotos já
+    // leves (até uns 500 KB).
+    unoptimized: true,
     remotePatterns: supabase
       ? [new URL(`${supabase.replace(/\/$/, "")}/storage/v1/object/public/**`)]
       : [],

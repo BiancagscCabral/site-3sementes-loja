@@ -46,7 +46,7 @@ export default function BannerDaFlores() {
           {/* O buquê encosta na borda de baixo: o braço sai do quadro. */}
           <div className="absolute inset-x-0 bottom-0 top-4 md:top-5 md:left-[4%] md:right-[14%]">
             <Image
-              src="/img/flores/buque-banner-recorte.png"
+              src="/img/flores/buque-banner-recorte.webp"
               alt="Buquê eterno em chenille da 3SFlores"
               fill
               sizes="(min-width: 768px) 420px, 70vw"
