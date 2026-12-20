@@ -124,6 +124,20 @@ export async function criarPedido(
         paraFrete,
         String(corpo.entrega?.servico ?? ""),
       );
+      // O preço da tela não vale como fonte, mas vale como conferência: se o
+      // servidor cobra MAIS do que a cliente viu, não fechamos o pedido por
+      // cima dela. Cobrar a mais em silêncio é o que estamos evitando aqui.
+      // Mais barato segue: aí quem ganha é ela.
+      const mostradoNaTela =
+        typeof corpo.entrega?.precoCents === "number"
+          ? Math.round(corpo.entrega.precoCents)
+          : null;
+      if (mostradoNaTela !== null && conferido.precoCents > mostradoNaTela) {
+        throw new FreteNaoConfere(
+          "O valor do frete mudou desde que você escolheu. Confira a entrega de novo antes de fechar.",
+        );
+      }
+
       freteCents = conferido.precoCents;
       freteServico = conferido.servico;
       freteServicoId = conferido.servicoId;
