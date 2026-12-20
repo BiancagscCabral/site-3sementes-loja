@@ -99,6 +99,8 @@ model Order {
   // (DG048745602BR) ou o link que a SuperFrete dá quando a etiqueta é postada.
   // Aceitar os dois evita obrigar a loja a extrair o código de dentro do link.
   tracking String?
+  shippingPackage Json? // caixa que o SuperFrete montou na cotacao
+  shippingLabelId String? // id da etiqueta no SuperFrete, criada pendente de pagamento
 
   // Cupom usado, e quanto ele tirou. Guardados no pedido, nao recalculados:
   // se a regra do cupom mudar amanha, o pedido de hoje continua contando a

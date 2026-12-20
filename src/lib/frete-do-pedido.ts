@@ -41,6 +41,9 @@ export type FreteConferido = {
   precoCents: number;
   servico: string;
   servicoId: number | null;
+  // A caixa que o SuperFrete montou nesta cotação, guardada para a etiqueta
+  // sair com o mesmo pacote e, portanto, o mesmo preço.
+  pacote: Embalagem | null;
 };
 
 export class FreteNaoConfere extends Error {}
@@ -81,5 +84,6 @@ export async function conferirFrete(
     precoCents: escolhida.precoCents,
     servico: escolhida.nome,
     servicoId: escolhida.id,
+    pacote: escolhida.pacote,
   };
 }

@@ -107,6 +107,7 @@ export async function criarPedido(
   let freteCents: number | null = null;
   let freteServico: string | null = corpo.entrega?.servico ?? null;
   let freteServicoId: number | null = null;
+  let fretePacote: unknown = null;
 
   if (corpo.entrega?.metodo === "correios") {
     const cep = String(
@@ -141,6 +142,7 @@ export async function criarPedido(
       freteCents = conferido.precoCents;
       freteServico = conferido.servico;
       freteServicoId = conferido.servicoId;
+      fretePacote = conferido.pacote;
     } catch (erro) {
       // Recusamos em vez de cair no valor do navegador. Vender com frete
       // forjado é pior que pedir para a cliente tentar de novo.
@@ -199,6 +201,7 @@ export async function criarPedido(
       deliveryMethod: corpo.entrega?.metodo ?? null,
       shippingService: freteServico,
       shippingServiceId: freteServicoId,
+      shippingPackage: fretePacote ?? undefined,
       shippingCents: freteCents,
       couponCode: cupom.vale ? cupom.codigo : null,
       discountCents: descontoCents || null,

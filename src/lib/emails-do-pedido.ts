@@ -263,6 +263,10 @@ export function emailPagamentoAprovadoParaLoja(pedido: {
   valorPagoCents: number | null;
   meioDePagamento: string | null;
   valorConfere: boolean;
+  etiqueta?:
+    | { feita: true; id: string; precoCents: number; precoConfere: boolean }
+    | { feita: false; motivo: string | null }
+    | null;
 }) {
   const painel = `${enderecoDoSite()}/admin`;
   const whatsapp = linkDoWhatsApp(
@@ -293,6 +297,39 @@ export function emailPagamentoAprovadoParaLoja(pedido: {
         </p>
       </div>`;
 
+  // A etiqueta já fica pronta e pendente no SuperFrete. Dizer aqui poupa a
+  // viagem ao painel para descobrir se saiu ou não.
+  const etiqueta = pedido.etiqueta;
+  const avisoDaEtiqueta = !etiqueta
+    ? ""
+    : etiqueta.feita && etiqueta.precoConfere
+      ? `
+      <div style="margin-top:20px;border:1px solid ${LINHA};border-radius:10px;padding:14px 16px;text-align:left">
+        <p style="margin:0;font-size:14px;line-height:1.6;color:${TEXTO}">
+          <strong>Etiqueta pronta no SuperFrete</strong>, aguardando pagamento:
+          ${formatPriceCents(etiqueta.precoCents)}. É só pagar e imprimir.
+        </p>
+      </div>`
+      : etiqueta.feita
+        ? `
+      <div style="margin-top:20px;border:2px solid ${TERRACOTA};border-radius:10px;padding:14px 16px;text-align:left">
+        <p style="margin:0;font-size:15px;font-weight:bold;color:${TERRACOTA}">
+          Etiqueta mais cara que o frete cobrado
+        </p>
+        <p style="margin:8px 0 0;font-size:14px;line-height:1.6;color:${TEXTO}">
+          A etiqueta saiu ${formatPriceCents(etiqueta.precoCents)} e a cliente
+          pagou ${pedido.shippingCents === null ? "frete combinado por fora" : formatPriceCents(pedido.shippingCents)}.
+          A diferença sai do seu bolso: confira o pacote antes de pagar.
+        </p>
+      </div>`
+        : `
+      <div style="margin-top:20px;border:1px solid ${LINHA};border-radius:10px;padding:14px 16px;text-align:left">
+        <p style="margin:0;font-size:14px;line-height:1.6;color:${TEXTO}">
+          <strong>A etiqueta não saiu sozinha.</strong> Faça pelo painel do
+          SuperFrete.${etiqueta.motivo ? ` Motivo: ${escapar(etiqueta.motivo)}` : ""}
+        </p>
+      </div>`;
+
   return {
     assunto: pedido.valorConfere
       ? `Pagamento aprovado · ${pedido.code} · ${formatPriceCents(pedido.totalCents)}`
@@ -317,6 +354,7 @@ export function emailPagamentoAprovadoParaLoja(pedido: {
               "O telefone veio incompleto, então não dá para abrir a conversa daqui.",
             )
       }
+      ${avisoDaEtiqueta}
       ${linkDiscreto("Abrir o painel", painel)}
     `),
   };

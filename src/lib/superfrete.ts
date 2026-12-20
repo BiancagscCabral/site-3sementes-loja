@@ -11,7 +11,7 @@ const PRODUCAO = "https://api.superfrete.com";
 const SERVICOS = "1,2,3,17";
 
 // O SuperFrete exige identificar a aplicação e um contato técnico.
-const USER_AGENT = "Loja 3sementes (biancagsccabral@gmail.com)";
+export const USER_AGENT = "Loja 3sementes (biancagsccabral@gmail.com)";
 
 export type ItemParaFrete = { embalagem: Embalagem; quantidade: number };
 
@@ -21,6 +21,10 @@ export type OpcaoFrete = {
   empresa: string;
   precoCents: number;
   prazoDias: number;
+  // A caixa que o PRÓPRIO SuperFrete montou para esses itens. Guardamos para
+  // a etiqueta sair com o mesmo pacote da cotação; montar uma caixa por conta
+  // daria um preço diferente do que a cliente pagou.
+  pacote: Embalagem | null;
 };
 
 type RespostaServico = {
@@ -31,7 +35,32 @@ type RespostaServico = {
   company?: { name?: string };
   has_error?: boolean;
   error?: string;
+  packages?: {
+    dimensions?: { height?: string | number; width?: string | number; length?: string | number };
+    weight?: string | number;
+  }[];
 };
+
+// A cotação devolve, em `packages`, a caixa que o SuperFrete montou para o
+// conjunto. É essa que a etiqueta tem de usar.
+function pacoteDaResposta(servico: RespostaServico): Embalagem | null {
+  const caixa = servico.packages?.[0];
+  const d = caixa?.dimensions;
+  if (!d) return null;
+  const altura = Number(d.height);
+  const largura = Number(d.width);
+  const comprimento = Number(d.length);
+  const pesoKg = Number(caixa?.weight);
+  if (![altura, largura, comprimento, pesoKg].every((n) => Number.isFinite(n) && n > 0)) {
+    return null;
+  }
+  return {
+    alturaCm: altura,
+    larguraCm: largura,
+    comprimentoCm: comprimento,
+    pesoGramas: Math.round(pesoKg * 1000),
+  };
+}
 
 function soNumeros(valor: string) {
   return valor.replace(/\D/g, "");
@@ -117,6 +146,7 @@ export async function cotarFrete(
       empresa: servico.company?.name ?? "",
       precoCents: Math.round(Number(servico.price) * 100),
       prazoDias: servico.delivery_time ?? 0,
+      pacote: pacoteDaResposta(servico),
     }))
     .filter((opcao) => opcao.precoCents > 0)
     .sort((a, b) => a.precoCents - b.precoCents);

@@ -131,6 +131,9 @@ export default async function AdminPage() {
         pedido.discountCents && pedido.discountCents > 0
           ? `Cupom ${pedido.couponCode}: -${formatPriceCents(pedido.discountCents)}`
           : null,
+      etiqueta: pedido.shippingLabelId
+        ? `Etiqueta no SuperFrete: ${pedido.shippingLabelId}`
+        : null,
       rastreio: pedido.tracking,
       historico: pedido.events,
       entrega: `Entrega: ${pedido.shippingService ?? "não escolhida"}${

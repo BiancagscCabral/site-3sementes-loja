@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { criarEtiquetaDoPedidoSemQuebrar } from "@/lib/etiqueta-do-pedido";
 import { conferirPagamento, pagamentoConfigurado } from "@/lib/infinitepay";
 import { enderecosDaLoja, enviarEmailSemEsperar } from "@/lib/email";
 import { registrarEventoSemQuebrar } from "@/lib/eventos-do-pedido";
@@ -159,6 +160,11 @@ async function avisarDoPagamento(
     discountCents: pedido.discountCents,
   };
 
+  // Etiqueta pronta e pendente de pagamento, para a loja só pagar e imprimir.
+  // Esperamos terminar porque é rápido e vale aparecer já no primeiro aviso;
+  // se falhar, por dentro ela só registra e segue.
+  const etiqueta = await criarEtiquetaDoPedidoSemQuebrar(pedido.id);
+
   // A cliente só é avisada quando o valor fecha: dizer "pagamento confirmado"
   // para quem pagou a menos criaria uma expectativa errada.
   if (valorConfere && pedido.customerEmail) {
@@ -176,6 +182,7 @@ async function avisarDoPagamento(
     valorPagoCents: valorPago ?? null,
     meioDePagamento: meio ?? null,
     valorConfere,
+    etiqueta,
   });
 
   for (const endereco of enderecosDaLoja()) {
