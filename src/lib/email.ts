@@ -14,10 +14,18 @@ export function emailConfigurado() {
   return Boolean(process.env.RESEND_API_KEY);
 }
 
-// Para onde vão os avisos da loja. ADMIN_EMAIL aceita mais de um endereço
-// separado por vírgula, o mesmo valor que decide quem enxerga o painel.
+// Para onde vão os avisos da loja: pedido pago, pedido de cancelamento.
+//
+// Separado de quem entra no painel de propósito. Antes os dois liam
+// ADMIN_EMAIL, então um endereço só de avisos ganhava acesso ao painel junto,
+// e tirar o acesso de alguém calava os avisos dela.
+//
+// EMAIL_DA_LOJA manda quando existe; sem ele, continua valendo ADMIN_EMAIL,
+// para nada deixar de chegar em quem já recebia.
 export function enderecosDaLoja() {
-  return (process.env.ADMIN_EMAIL ?? "")
+  const escolhido = (process.env.EMAIL_DA_LOJA ?? "").trim();
+  const lista = escolhido || process.env.ADMIN_EMAIL || "";
+  return lista
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);

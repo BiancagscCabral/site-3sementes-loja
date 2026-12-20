@@ -7,8 +7,8 @@ import type { Embalagem } from "@/lib/embalagem";
 const SANDBOX = "https://sandbox.superfrete.com";
 const PRODUCAO = "https://api.superfrete.com";
 
-// PAC (1), SEDEX (2) e Mini Envios (17).
-const SERVICOS = "1,2,17";
+// PAC (1), SEDEX (2), Jadlog (3) e Mini Envios (17).
+const SERVICOS = "1,2,3,17";
 
 // O SuperFrete exige identificar a aplicação e um contato técnico.
 const USER_AGENT = "Loja 3sementes (biancagsccabral@gmail.com)";

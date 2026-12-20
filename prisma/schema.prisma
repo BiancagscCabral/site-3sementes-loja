@@ -85,7 +85,8 @@ model Order {
   // Frete
   deliveryMethod  String? // "correios" | "uber-flash"
   shippingCents   Int? // nulo quando o valor é combinado por fora (Uber Flash)
-  shippingService String? // ex: "PAC", "SEDEX", "Uber Flash"
+  shippingService String?
+  shippingServiceId Int? // id no SuperFrete: 1 PAC, 2 SEDEX, 3 Jadlog, 17 Mini // ex: "PAC", "SEDEX", "Uber Flash"
 
   // Pagamento (InfinitePay)
   infinitePayOrderNsu String?       @unique // seu identificador do pedido, enviado à InfinitePay

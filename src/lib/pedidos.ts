@@ -6,6 +6,11 @@ import { registrarEventoSemQuebrar } from "@/lib/eventos-do-pedido";
 import { documentoValido, soDigitos } from "@/lib/documento";
 import { conferirCupom } from "@/lib/cupom";
 import { emailPedidoRecebido } from "@/lib/emails-do-pedido";
+import {
+  itensParaFrete,
+  conferirFrete,
+  FreteNaoConfere,
+} from "@/lib/frete-do-pedido";
 
 export type ItemRecebido = {
   slug: string;
@@ -91,10 +96,47 @@ export async function criarPedido(
     (total, linha) => total + linha.unitPriceCents * linha.quantity,
     0,
   );
-  const freteCents =
-    typeof corpo.entrega?.precoCents === "number"
-      ? Math.max(0, Math.round(corpo.entrega.precoCents))
-      : null;
+  // FRETE: refeito aqui no servidor, nunca aceito do navegador.
+  //
+  // Antes gravávamos o `precoCents` que o navegador mandava. Quem alterasse a
+  // requisição mandava 0 e levava frete grátis: o pedido ficava coerente
+  // consigo mesmo, o pagamento fechava, e a diferença saía do bolso da loja
+  // sem aparecer em lugar nenhum.
+  //
+  // Uber Flash continua combinado por fora, com frete nulo de propósito.
+  let freteCents: number | null = null;
+  let freteServico: string | null = corpo.entrega?.servico ?? null;
+  let freteServicoId: number | null = null;
+
+  if (corpo.entrega?.metodo === "correios") {
+    const cep = String(
+      (corpo.endereco as { cep?: string } | undefined)?.cep ?? "",
+    );
+    const paraFrete = await itensParaFrete(
+      (corpo.itens ?? []).map((item) => ({
+        slug: String(item.slug ?? ""),
+        quantidade: Number(item.quantidade) || 1,
+      })),
+    );
+    try {
+      const conferido = await conferirFrete(
+        cep,
+        paraFrete,
+        String(corpo.entrega?.servico ?? ""),
+      );
+      freteCents = conferido.precoCents;
+      freteServico = conferido.servico;
+      freteServicoId = conferido.servicoId;
+    } catch (erro) {
+      // Recusamos em vez de cair no valor do navegador. Vender com frete
+      // forjado é pior que pedir para a cliente tentar de novo.
+      throw new ErroDePedido(
+        erro instanceof FreteNaoConfere
+          ? erro.message
+          : "Não conseguimos confirmar o frete agora. Tente de novo em instantes.",
+      );
+    }
+  }
 
   // Documento da destinatária, guardado só com os dígitos. Recusamos o que
   // não fecha a conta de verificação: documento errado só apareceria na hora
@@ -141,7 +183,8 @@ export async function criarPedido(
       customerEmail: email || usuario?.email || null,
       shippingAddress: corpo.endereco ?? {},
       deliveryMethod: corpo.entrega?.metodo ?? null,
-      shippingService: corpo.entrega?.servico ?? null,
+      shippingService: freteServico,
+      shippingServiceId: freteServicoId,
       shippingCents: freteCents,
       couponCode: cupom.vale ? cupom.codigo : null,
       discountCents: descontoCents || null,
