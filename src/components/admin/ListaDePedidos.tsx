@@ -7,6 +7,7 @@ import { IconeSetaBaixo } from "@/components/Icones";
 import { SITUACOES, situacao } from "@/components/admin/statusDoPedido";
 import { linkDoWhatsApp, mensagemSobreOPedido } from "@/lib/telefone";
 import RastreioDoPedido from "@/components/admin/RastreioDoPedido";
+import AvisoDeEnvio from "@/components/admin/AvisoDeEnvio";
 import HistoricoDoPedido from "@/components/admin/HistoricoDoPedido";
 
 export type PedidoDaLista = {
@@ -241,6 +242,15 @@ export default function ListaDePedidos({
                         codigo={pedido.codigo}
                         foiPago={pedido.foiPago}
                       />
+
+                      {pedido.status === "DELIVERED" && (
+                        <AvisoDeEnvio
+                          nome={pedido.cliente}
+                          telefone={pedido.telefone}
+                          codigo={pedido.codigo}
+                          rastreio={pedido.rastreio}
+                        />
+                      )}
 
                       <RastreioDoPedido
                         id={pedido.id}

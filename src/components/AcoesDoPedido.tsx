@@ -23,6 +23,12 @@ const STATUS = SITUACOES.map((item) => ({
 // marca é o sistema, então ficam fora da lista.
 const ESCOLHIVEIS = ["IN_PRODUCTION", "DELIVERED", "CANCELLED"];
 
+const AVISOS = {
+  mandado: "E-mail de envio mandado para a cliente.",
+  "sem-email": "A cliente não deixou e-mail: avise pelo WhatsApp.",
+  falhou: "O e-mail de envio não saiu: avise pelo WhatsApp.",
+};
+
 export default function AcoesDoPedido({
   id,
   status,
@@ -50,13 +56,16 @@ export default function AcoesDoPedido({
 
   const [confirmando, setConfirmando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const [salvando, iniciarSalvamento] = useTransition();
 
   const trocarStatus = (novo: string) => {
     setErro(null);
+    setAviso(null);
     iniciarSalvamento(async () => {
       try {
-        await mudarStatusDoPedido(id, novo);
+        const resultado = await mudarStatusDoPedido(id, novo);
+        if (resultado) setAviso(AVISOS[resultado]);
       } catch {
         setErro("Não deu para mudar o status.");
       }
@@ -98,6 +107,12 @@ export default function AcoesDoPedido({
           </SelectContent>
         </Select>
       </div>
+
+      {aviso && (
+        <span role="status" className="text-[13px] font-medium text-foreground">
+          {aviso}
+        </span>
+      )}
 
       <div className="ml-auto flex items-center gap-3">
         {erro && <span className="text-[13px] text-danger">{erro}</span>}

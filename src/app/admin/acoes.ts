@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { ehAdmin, usuarioAtual } from "@/lib/supabase/servidor";
 import { podeExcluir, statusPermitidos } from "@/lib/regras-pedido";
 import { registrarEventoSemQuebrar } from "@/lib/eventos-do-pedido";
+import { enviarEmail } from "@/lib/email";
+import { emailPedidoEnviado } from "@/lib/emails-do-pedido";
 
 // Ações do painel. Rodam no servidor, e cada uma confere de novo quem está
 // pedindo: o navegador não decide quem é administradora.
@@ -30,7 +32,13 @@ const STATUS_PERMITIDOS = [
 
 type Status = (typeof STATUS_PERMITIDOS)[number];
 
-export async function mudarStatusDoPedido(id: string, status: string) {
+// O que aconteceu com o aviso de envio, para o painel contar à loja.
+export type AvisoDeEnvio = "mandado" | "sem-email" | "falhou" | null;
+
+export async function mudarStatusDoPedido(
+  id: string,
+  status: string,
+): Promise<AvisoDeEnvio> {
   const quem = await exigirAdmin();
 
   if (!STATUS_PERMITIDOS.includes(status as Status)) {
@@ -39,7 +47,14 @@ export async function mudarStatusDoPedido(id: string, status: string) {
 
   const pedido = await prisma.order.findUnique({
     where: { id },
-    select: { paymentStatus: true },
+    select: {
+      paymentStatus: true,
+      status: true,
+      code: true,
+      customerName: true,
+      customerEmail: true,
+      tracking: true,
+    },
   });
   if (!pedido) throw new Error("Pedido não encontrado.");
 
@@ -57,6 +72,21 @@ export async function mudarStatusDoPedido(id: string, status: string) {
   await registrarEventoSemQuebrar(id, status as Status, quem);
 
   revalidatePath("/admin");
+
+  // "Concluído" é marcado no envio: é a hora de avisar a cliente. Só na
+  // passagem para essa situação, para não mandar duas vezes. Espera o envio
+  // terminar (na Vercel, o que fica solto pode ser cortado) e, se falhar, a
+  // mudança de situação continua valendo.
+  if (status !== "DELIVERED" || pedido.status === "DELIVERED") return null;
+  if (!pedido.customerEmail) return "sem-email";
+
+  const { assunto, html } = emailPedidoEnviado(pedido);
+  const foi = await enviarEmail({
+    para: pedido.customerEmail,
+    assunto,
+    html,
+  });
+  return foi ? "mandado" : "falhou";
 }
 
 // Apaga de vez: o pedido e os itens dele. Serve para limpar carrinho

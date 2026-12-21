@@ -45,7 +45,7 @@ export default function RastreioDoPedido({
       </label>
       <p className="mt-1 text-[12px] leading-[1.6] text-muted">
         Cole o código dos Correios ou o link que a SuperFrete dá na postagem.
-        A cliente passa a ver um botão de acompanhar a entrega.
+        Salve antes de marcar &ldquo;Concluído&rdquo;, para o código ir no aviso da cliente.
       </p>
 
       <div className="mt-2 flex flex-wrap items-center gap-2">

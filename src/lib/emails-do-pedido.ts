@@ -1,4 +1,5 @@
 import { formatPriceCents } from "@/lib/format";
+import { enderecoDoRastreio, rastreioEhLink } from "@/lib/rastreio";
 import { linkDoWhatsApp, mensagemSobreOPedido } from "@/lib/telefone";
 
 // Os e-mails que o site manda sobre um pedido.
@@ -242,6 +243,40 @@ export function emailPagamentoConfirmado(pedido: PedidoDoEmail) {
       </div>
       ${paragrafo("Quando o pedido for postado, a gente te avisa.")}
       ${botao("Acompanhar meu pedido", link)}
+    `),
+  };
+}
+
+// Encomenda despachada: sai quando a loja marca o pedido como "Concluído".
+export function emailPedidoEnviado(pedido: {
+  code: string;
+  customerName: string;
+  tracking: string | null;
+}) {
+  const paginaDoPedido = `${enderecoDoSite()}/pedido/${pedido.code}`;
+  const rastreio = pedido.tracking?.trim();
+
+  return {
+    assunto: `Sua encomenda foi enviada · pedido ${pedido.code}`,
+    html: moldura(`
+      ${titulo("Sua encomenda foi enviada")}
+      ${paragrafo(
+        `Oi, ${primeiroNome(pedido.customerName)}! Sua peça já saiu daqui. Esperamos que você goste quando ela chegar.`,
+      )}
+      ${codigoEmDestaque(pedido.code)}
+      ${
+        rastreio && !rastreioEhLink(rastreio)
+          ? paragrafo(
+              `Código de rastreio: <strong>${escapar(rastreio.toUpperCase())}</strong>`,
+            )
+          : ""
+      }
+      ${
+        rastreio
+          ? botao("Rastrear minha encomenda", escapar(enderecoDoRastreio(rastreio)))
+          : botao("Acompanhar meu pedido", paginaDoPedido)
+      }
+      ${rastreio ? linkDiscreto("Ver meu pedido", paginaDoPedido) : ""}
     `),
   };
 }

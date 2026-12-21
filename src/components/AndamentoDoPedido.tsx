@@ -1,4 +1,8 @@
 import type { Etapa } from "@/lib/andamento-do-pedido";
+import {
+  enderecoDoRastreio,
+  rastreioEhLink as ehLink,
+} from "@/lib/rastreio";
 
 function quando(data: Date) {
   return new Intl.DateTimeFormat("pt-BR", {
@@ -14,20 +18,6 @@ function quando(data: Date) {
 // Desenhada com a bolinha e a linha em elementos próprios, e não com borda de
 // lista, para a linha poder parar na última bolinha em vez de escorrer até o
 // fim do bloco.
-
-// O rastreio pode vir das duas formas: o código solto dos Correios, ou o link
-// que a SuperFrete devolve quando a etiqueta é postada. Link vira botão
-// direto; código solto vira botão para a busca dos Correios, com o código
-// visível ao lado para quem preferir copiar.
-function enderecoDoRastreio(rastreio: string) {
-  if (/^https?:\/\//i.test(rastreio.trim())) return rastreio.trim();
-  const codigo = rastreio.trim().toUpperCase();
-  return `https://rastreamento.correios.com.br/app/index.php?objeto=${encodeURIComponent(codigo)}`;
-}
-
-function ehLink(rastreio: string) {
-  return /^https?:\/\//i.test(rastreio.trim());
-}
 
 export default function AndamentoDoPedido({
   etapas,
