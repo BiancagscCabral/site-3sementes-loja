@@ -19,6 +19,10 @@ const STATUS = SITUACOES.map((item) => ({
   nome: item.nome as string,
 }));
 
+// O que a loja escolhe à mão. "Pago" e as esperas (contato, pagamento) quem
+// marca é o sistema, então ficam fora da lista.
+const ESCOLHIVEIS = ["IN_PRODUCTION", "SHIPPED", "DELIVERED", "CANCELLED"];
+
 export default function AcoesDoPedido({
   id,
   status,
@@ -33,7 +37,13 @@ export default function AcoesDoPedido({
   const permitidos = statusPermitidos({
     paymentStatus: foiPago ? "PAID" : "PENDING",
   });
-  const opcoes = STATUS.filter((item) => permitidos.includes(item.valor));
+  // A situação atual sempre entra, mesmo que seja do sistema, para a caixa
+  // não ficar em branco num pedido que acabou de ser pago.
+  const opcoes = STATUS.filter(
+    (item) =>
+      item.valor === status ||
+      (ESCOLHIVEIS.includes(item.valor) && permitidos.includes(item.valor)),
+  );
   const excluivel = podeExcluir({
     paymentStatus: foiPago ? "PAID" : "PENDING",
   });
