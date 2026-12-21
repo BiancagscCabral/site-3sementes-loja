@@ -109,7 +109,7 @@ export default function AndamentoDoPedido({
 
               {/* Aparece desde que o pedido foi postado, e continua depois de
                   entregue: o histórico da entrega ainda interessa. */}
-              {etapa.nome === "Postado" && (feita || atual) && rastreio && (
+              {etapa.nome === "Enviado" && (feita || atual) && rastreio && (
                 <div className="mt-3">
                   <a
                     href={enderecoDoRastreio(rastreio)}

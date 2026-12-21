@@ -12,9 +12,9 @@ export const dynamic = "force-dynamic";
 
 // Nome da situação para a cliente. Os nomes e as cores são os mesmos do painel
 // (assim, uma situação nova nunca aparece com o nome técnico), com a exceção de
-// "Entregue", que para quem comprou soa melhor que "Concluído".
+// "Concluído": a loja marca isso no envio, então quem comprou lê "Enviado".
 function nomeDaSituacao(status: string) {
-  return status === "DELIVERED" ? "Entregue" : situacao(status).nome;
+  return status === "DELIVERED" ? "Enviado" : situacao(status).nome;
 }
 
 function quando(data: Date) {

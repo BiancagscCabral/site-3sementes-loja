@@ -21,7 +21,7 @@ const STATUS = SITUACOES.map((item) => ({
 
 // O que a loja escolhe à mão. "Pago" e as esperas (contato, pagamento) quem
 // marca é o sistema, então ficam fora da lista.
-const ESCOLHIVEIS = ["IN_PRODUCTION", "SHIPPED", "DELIVERED", "CANCELLED"];
+const ESCOLHIVEIS = ["IN_PRODUCTION", "DELIVERED", "CANCELLED"];
 
 export default function AcoesDoPedido({
   id,

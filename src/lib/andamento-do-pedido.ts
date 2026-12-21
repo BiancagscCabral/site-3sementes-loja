@@ -46,14 +46,12 @@ const PAGAMENTO_ONLINE: Modelo[] = [
       "Sua peça está sendo feita. Como tudo aqui é à mão, cada uma leva o tempo que precisa.",
     situacao: "IN_PRODUCTION",
   },
+  // A loja marca "Concluído" quando despacha e manda o rastreio. Para a
+  // cliente isso é "Enviado": dizer "entregue" seria antes da hora.
   {
-    nome: "Postado",
-    agora: "Sua encomenda saiu para entrega.",
-    situacao: "SHIPPED",
-  },
-  {
-    nome: "Entregue",
-    agora: "Sua encomenda foi entregue. Esperamos que você goste.",
+    nome: "Enviado",
+    agora:
+      "Sua encomenda foi enviada. Esperamos que você goste quando ela chegar.",
     situacao: "DELIVERED",
   },
 ];
@@ -71,14 +69,12 @@ const PELO_WHATSAPP: Modelo[] = [
       "Sua peça está sendo feita. Como tudo aqui é à mão, cada uma leva o tempo que precisa.",
     situacao: "IN_PRODUCTION",
   },
+  // A loja marca "Concluído" quando despacha e manda o rastreio. Para a
+  // cliente isso é "Enviado": dizer "entregue" seria antes da hora.
   {
-    nome: "Postado",
-    agora: "Sua encomenda saiu para entrega.",
-    situacao: "SHIPPED",
-  },
-  {
-    nome: "Entregue",
-    agora: "Sua encomenda foi entregue. Esperamos que você goste.",
+    nome: "Enviado",
+    agora:
+      "Sua encomenda foi enviada. Esperamos que você goste quando ela chegar.",
     situacao: "DELIVERED",
   },
 ];
@@ -120,7 +116,13 @@ function etapaAtual(pedido: PedidoParaAndamento, modelo: Modelo[]) {
   ];
   const alcancadas = ordem.slice(
     0,
-    ordem.indexOf(pedido.status as OrderStatus) + 1,
+    // "Postado" é uma situação antiga, que saiu da lista do painel: pedido
+    // que ainda esteja nela já foi enviado.
+    ordem.indexOf(
+      (pedido.status === "SHIPPED"
+        ? "DELIVERED"
+        : pedido.status) as OrderStatus,
+    ) + 1,
   );
 
   // A última etapa do modelo que o pedido já alcançou.
