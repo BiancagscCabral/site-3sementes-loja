@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { WHATSAPP_URL } from "@/lib/catalog";
+import { GRUPOS_DE_PRAZO, textoDoPrazo } from "@/lib/prazo-de-producao";
 
 export const metadata: Metadata = {
   title: "Prazo e Entregas | 3sementes",
@@ -40,10 +41,24 @@ export default function PrazoEEntregasPage() {
 
       <Section title="Prazo de produção e envio">
         <p>
-          Cada peça é produzida e postada em até <strong>5 dias úteis</strong>{" "}
-          após a confirmação do pagamento. Peças sob medida podem exigir alguns
-          ajustes combinados antes da produção. Nesse caso, o prazo começa a
-          contar depois que os detalhes estiverem definidos com você.
+          Cada peça é feita à mão depois da confirmação do pagamento. O prazo de
+          produção, em dias úteis, depende do tipo de peça:
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          {GRUPOS_DE_PRAZO.map((grupo) => (
+            <li key={grupo.nome}>
+              {grupo.nome}: <strong>{textoDoPrazo(grupo.prazo)}</strong>
+            </li>
+          ))}
+          <li>
+            Guias, brajás e as demais peças: em até{" "}
+            <strong>5 dias úteis</strong>
+          </li>
+        </ul>
+        <p>
+          Peças sob medida podem exigir alguns ajustes combinados antes da
+          produção. Nesse caso, o prazo começa a contar depois que os detalhes
+          estiverem definidos com você.
         </p>
         <p>
           O prazo de entrega depende da transportadora e do CEP de destino, e é

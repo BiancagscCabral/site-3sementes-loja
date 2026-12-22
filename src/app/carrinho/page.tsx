@@ -5,6 +5,11 @@ import ProductThumb from "@/components/ProductThumb";
 import { useCart, itemKey } from "@/lib/cart";
 import { formatPriceCents } from "@/lib/format";
 import { getCategoryBrand } from "@/lib/catalog";
+import {
+  prazoDaCategoria,
+  prazoDoPedido,
+  textoDoPrazo,
+} from "@/lib/prazo-de-producao";
 
 function TrashIcon() {
   return (
@@ -101,6 +106,8 @@ export default function CarrinhoPage() {
 
                       <span className="mt-1 text-[13px] text-muted">
                         {formatPriceCents(item.priceCents)} cada
+                        {prazoDaCategoria(item.categorySlug) &&
+                          ` · produção: ${textoDoPrazo(prazoDaCategoria(item.categorySlug)!)}`}
                       </span>
 
                       <div className="mt-3 flex items-center gap-3">
@@ -158,6 +165,20 @@ export default function CarrinhoPage() {
             <p className="mt-3 border-t border-border pt-3 text-[13px] leading-6 text-muted">
               O frete é calculado no próximo passo, com o seu CEP.
             </p>
+
+            {prazoDoPedido(items.map((item) => item.categorySlug)) && (
+              <p className="mt-3 rounded-2xl bg-surface px-4 py-3 text-[13px] leading-6 text-foreground">
+                <strong className="font-semibold">
+                  Produção:{" "}
+                  {textoDoPrazo(
+                    prazoDoPedido(items.map((item) => item.categorySlug))!,
+                  )}
+                  .
+                </strong>{" "}
+                Começa quando o pagamento é confirmado. O prazo do frete vem em
+                seguida.
+              </p>
+            )}
 
             <Link
               href="/checkout"

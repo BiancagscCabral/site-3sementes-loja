@@ -7,8 +7,13 @@ import { useCart } from "@/lib/cart";
 import { formatPriceCents } from "@/lib/format";
 import { getWhatsAppUrl } from "@/lib/catalog";
 import { aceitaUberFlash, UBER_FLASH } from "@/lib/entrega";
+import { prazoDoPedido, textoDoPrazo } from "@/lib/prazo-de-producao";
 import { documentoValido, formatarDocumento } from "@/lib/documento";
-import { CUPOM_PRIMEIRA_COMPRA, descontoSobre, ehOCupom } from "@/lib/cupom-regras";
+import {
+  CUPOM_PRIMEIRA_COMPRA,
+  descontoSobre,
+  ehOCupom,
+} from "@/lib/cupom-regras";
 
 type Form = {
   nome: string;
@@ -670,6 +675,20 @@ export default function CheckoutPage() {
               </li>
             ))}
           </ul>
+
+          {prazoDoPedido(items.map((item) => item.categorySlug)) && (
+            <p className="mt-4 rounded-2xl bg-surface px-4 py-3 text-[13px] leading-6 text-foreground">
+              <strong className="font-semibold">
+                Produção:{" "}
+                {textoDoPrazo(
+                  prazoDoPedido(items.map((item) => item.categorySlug))!,
+                )}
+                .
+              </strong>{" "}
+              Começa quando o pagamento é confirmado. O prazo do frete vem em
+              seguida.
+            </p>
+          )}
 
           <div className="mt-4 border-t border-border pt-3">
             <label className="flex flex-col gap-1.5">

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/lib/cart";
 import GuiaDeMedidas from "@/components/GuiaDeMedidas";
+import AvisoDePrazo from "@/components/AvisoDePrazo";
 import { useProductOption } from "@/components/ProductOptionContext";
 import { getWhatsAppUrl, priceForSize, SIZE_GUIDE } from "@/lib/catalog";
 import { formatPriceCents } from "@/lib/format";
@@ -125,6 +126,7 @@ export default function ProductPurchase({
         <span className="font-display text-[32px] font-semibold text-primary">
           {formatPriceCents(precoAtual)}
         </span>
+        <AvisoDePrazo categorySlug={categorySlug} />
       </div>
 
       {colors.length > 0 && (
